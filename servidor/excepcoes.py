@@ -60,10 +60,14 @@ class ExcepcaoSupermercadoCategoriaNaoExistente(ExcepcaoSupermercado):
     def __init__(self, nome_categoria):
         super().__init__(f"A categoria {nome_categoria} não existe.")
 
-#usados para criar produto
+#usados produto
 class ExcepcaoSupermercadoProdutoJaExistente(ExcepcaoSupermercado):
     def __init__(self, nome_produto):
-        super().__init__(f"O produto {nome_produto} já existe. ")
+        super().__init__(f"O produto {nome_produto} já existe.")
+
+class ExcepcaoSupermercadoProdutoNaoExistente(ExcepcaoSupermercado):
+    def __init__(self, nome_produto):
+        super().__init__(f"O produto {nome_produto} não existe.")
 
 class ExcepcaoSupermercadoPrecoInvalido(ExcepcaoSupermercado):
     def __init__(self, preco):
