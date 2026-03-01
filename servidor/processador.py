@@ -107,10 +107,14 @@ class Processador:
     def _cmd_remove_categoria(self,args):
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
+        categoria_remover = self.loja.remover_categoria(nome_categoria)
+        return f"Categoria {categoria_remover} removida com sucesso."
 
     def _cmd_cria_produto(self, args):
         self._validar_n_args(args, 4)
-        nome_produto = args[0]
+        nome_produto, nome_categoria, preco, quantidade = args[0], args[1], float(args[2]), int(args[3])
+        cria_produto = self.loja.criar_produto(nome_produto, nome_categoria, preco, quantidade)
+        return f"Produto {cria_produto} criado com sucesso."
 
     def _cmd_lista_produtos(self, args):
         self._validar_n_args(args, 0)
