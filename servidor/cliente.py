@@ -12,14 +12,15 @@ class Cliente:
     def obter_id(self): 
         return self.id
     
-    def adiciona_produto_carrinho(self, produto):
+    def adiciona_produto_carrinho(self, produto, quantidade):
         #aqui suponho que o produto já vem verificado mas perguntar se é necessário colocar no contrato da função
         if produto in self.carrinho.keys():
-            self.carrinho[produto.nome] += 1
+            self.carrinho[produto.nome] += quantidade
         else:
-            self.carrinho[produto.nome] = 1
+            self.carrinho[produto.nome] = quantidade
     
     def remover_produto_carrinho(self, produto):
+
         if produto in self.carrinho.keys():
             if self.carrinho[produto.nome] == 1:
                 self.carrinho.pop(produto.nome)

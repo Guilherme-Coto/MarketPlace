@@ -146,6 +146,8 @@ class Processador:
 
     def _cmd_adiciona_produto_carrinho(self, args):
         self._validar_n_args(args, 3)
+        nome = self.loja.adicionar_produto_carrinho(args[0], args[1], int(args[2]))
+        return f"Produto {nome} adicionado com sucesso ao carrinho."
 
     def _cmd_remove_produto_carrinho(self, args):
         self._validar_n_args(args, 2)

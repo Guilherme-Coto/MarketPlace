@@ -1,5 +1,5 @@
 from shared.utilities import normalizar_nome
-from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido
+from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste
 from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
 from servidor.cliente import Cliente
@@ -117,3 +117,18 @@ class Loja:
             clientes_ordenados.append(self._clientes[id])
 
         return clientes_ordenados
+
+    def adicionar_produto_carrinho(self, id_cliente, nome, quantidade):
+        if quantidade <= 0:
+            raise ExcepcaoSupermercadoStockInvalido(quantidade)
+
+        nome = normalizar_nome(nome)
+
+        if nome in self._produtos.keys(): #verifica se existe
+            if self._produtos[nome].quantidade - quantidade >= 0: #verifica stock
+                self._clientes[id_cliente].adicionar_produto_carrinho(nome, quantidade)
+                return nome
+            else: 
+                raise ExcepcaoSupermercadoStockDisponivelInvalido(quantidade)
+        else:
+            raise ExcepcaoSupermercadoProdutoNaoExiste(nome)

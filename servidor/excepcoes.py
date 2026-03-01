@@ -73,3 +73,11 @@ class ExcepcaoSupermercadoStockInvalido(ExcepcaoSupermercado):
     def __init__(self, quantidade):
         super().__init__(f"A quantidade {quantidade} tem de ser um valor númerico inteiro maior ou igual a zero.")
 
+#usado no adicionar produto ao carrinho dum cliente
+class ExcepcaoSupermercadoStockDisponivelInvalido(ExcepcaoSupermercado):
+    def __init__(self, quantidade):
+        super().__init__(f"A quantidade {quantidade} que pediu não está disponível.")
+
+class ExcepcaoSupermercadoProdutoNaoExiste(ExcepcaoSupermercado):
+    def __init__(self, nome):
+        super().__init__(f"O produto {nome} não existe.")
