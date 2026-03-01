@@ -85,3 +85,12 @@ class ExcepcaoSupermercadoStockDisponivelInvalido(ExcepcaoSupermercado):
 class ExcepcaoSupermercadoProdutoNaoExiste(ExcepcaoSupermercado):
     def __init__(self, nome):
         super().__init__(f"O produto {nome} não existe.")
+
+#exceção do cliente que não exista 
+class ExcepcaoSupermercadoClienteNaoExiste(ExcepcaoSupermercado):
+    def __init__(self, id):
+        super().__init__(f"O cliente com o id {id} não existe.")
+
+class ExcepcaoSupermercadoProdutoNaoEncontrado(ExcepcaoSupermercado):
+    def __init__(self, nome):
+        super().__init__(f"O produto {nome} não está no carrinnho.")

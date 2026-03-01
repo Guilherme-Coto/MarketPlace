@@ -169,6 +169,8 @@ class Processador:
 
     def _cmd_remove_produto_carrinho(self, args):
         self._validar_n_args(args, 2)
+        nome = self.loja.remover_produto_carrinho(args[0], args[1])
+        return f"Produto {nome} removido com sucesso do carrinho de compras."
 
     def _cmd_lista_carrinho(self, args):
         self._validar_n_args(args, 1)
@@ -178,12 +180,6 @@ class Processador:
 
     def _cmd_lista_encomenda(self, args):
         self._validar_n_args(args, 1)
-
-
-
-
-
-
 
     def _cmd_sai_aplicacao(self, args):
         self._validar_n_args(args, 0)

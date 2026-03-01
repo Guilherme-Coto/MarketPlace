@@ -1,7 +1,7 @@
 from shared.utilities import normalizar_nome
 
-from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste, ExcepcaoSupermercadoProdutoNaoExistente
-
+from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste, ExcepcaoSupermercadoProdutoNaoExistente, ExcepcaoSupermercadoClienteNaoExiste
+from servidor.excepcoes import ExcepcaoSupermercadoProdutoNaoEncontrado
 from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
 from servidor.cliente import Cliente
@@ -18,6 +18,7 @@ class Loja:
         Categoria._contador_global = 1
         # TODO: MUITO IMPORTANTE Completar esta funcao para Testes Unitários puderem executar sem problemas
         Produto._contador_global = 1
+        Cliente._contador_global = 1
 
     # -----------------------------
     # Categorias
@@ -146,7 +147,7 @@ class Loja:
     def obter_id_cliente(self, email):
         for c in self._clientes.values():
             if c.email.lower() == email.lower():
-                return c.id
+                return c.obter_id
         return None
     
     def listar_clientes(self):
@@ -164,14 +165,37 @@ class Loja:
     def adicionar_produto_carrinho(self, id_cliente, nome, quantidade):
         if quantidade <= 0:
             raise ExcepcaoSupermercadoStockInvalido(quantidade)
+        id_p = self.obter_id_produto(nome)
+
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
 
         nome = normalizar_nome(nome)
-
-        if nome in self._produtos.keys(): #verifica se existe
-            if self._produtos[nome].quantidade - quantidade >= 0: #verifica stock
-                self._clientes[id_cliente].adicionar_produto_carrinho(nome, quantidade)
+        
+        if id_p is not None:
+            if self._produtos[id_p].quantidade - quantidade >= 0: #verifica stock
+                self._produtos[id_p].quantidade -= quantidade
+                self._clientes[int(id_cliente)].adiciona_produto_carrinho(nome, quantidade)
                 return nome
             else: 
                 raise ExcepcaoSupermercadoStockDisponivelInvalido(quantidade)
         else:
             raise ExcepcaoSupermercadoProdutoNaoExiste(nome)
+
+    def remover_produto_carrinho(self, id_cliente, nome):
+        id_p = self.obter_id_produto(nome)
+        
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+
+        nome = normalizar_nome(nome)
+        
+        if id_p is not None:
+            quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome)
+            if(quantidade == 0):
+                raise ExcepcaoSupermercadoProdutoNaoEncontrado(nome)
+            self._produtos[id_p].quantidade += quantidade    
+            return nome
+        else:
+            raise ExcepcaoSupermercadoProdutoNaoExiste(nome)
+                        
