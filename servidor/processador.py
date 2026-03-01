@@ -123,6 +123,8 @@ class Processador:
 
     def _cmd_cria_cliente(self, args):
         self._validar_n_args(args, 3)
+        cliente = self.loja.criar_cliente(args[0], args[1], args[2])
+        return f"Cliente criado com sucesso com identificador único {cliente.obter_id}"
 
     def _cmd_lista_clientes(self, args):
         self._validar_n_args(args, 0)

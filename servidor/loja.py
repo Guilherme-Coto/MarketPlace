@@ -1,12 +1,14 @@
 from shared.utilities import normalizar_nome
 from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente
+from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
-
+from servidor.cliente import Cliente
 
 class Loja:
 
     def __init__(self):
         self._categorias = {}
+        self._clientes = {}
 
     def reset(): 
         Categoria._contador_global = 1
@@ -41,4 +43,20 @@ class Loja:
 
         return categorias_ordenadas
     
-    
+    #------------------------------
+    # Clientes
+    #------------------------------
+    def criar_cliente(self, nome, email, password):
+        if self.obter_id_cliente(email) is not None:
+            #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
+            raise ExcepcaoSupermercado("O email do cliente já existe.")
+
+        cliente = Cliente(nome.strip(), email, password) #verificar depois o nome redudante
+        self._clientes[cliente.id] = cliente    
+        return cliente
+
+    def obter_id_cliente(self, email):
+        for c in self._clientes.values():
+            if c.email.lower() == email.lower():
+                return c.id
+        return None
