@@ -129,6 +129,17 @@ class Processador:
     def _cmd_lista_clientes(self, args):
         self._validar_n_args(args, 0)
 
+        clientes = self.loja.listar_clientes()
+
+        nr_clientes = len(clientes)
+        if nr_clientes == 0:
+            res = "Sem Clientes"
+        else:
+            res = f"Total Clientes: {nr_clientes}\n"
+            for c in clientes:
+                res += f"\n{c.id} - {c.nome}({c.email});"
+        return res
+
     def _cmd_adiciona_produto_carrinho(self, args):
         self._validar_n_args(args, 3)
 

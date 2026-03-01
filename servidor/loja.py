@@ -60,3 +60,15 @@ class Loja:
             if c.email.lower() == email.lower():
                 return c.id
         return None
+    
+    def listar_clientes(self):
+        ordem_id_clientes = []
+        for c in self._clientes.values():
+            ordem_id_clientes.append(c.id)
+        
+        ordem_id_clientes.sort()
+        clientes_ordenados = []
+        for id in ordem_id_clientes:
+            clientes_ordenados.append(self._clientes[id])
+
+        return clientes_ordenados
