@@ -1,5 +1,7 @@
 from shared.utilities import normalizar_nome
-from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste
+
+from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste, ExcepcaoSupermercadoProdutoNaoExistente
+
 from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
 from servidor.cliente import Cliente
@@ -88,6 +90,47 @@ class Loja:
         self._categorias[self.obter_id_categoria(nome_categoria)].adicionar_numero_produtos()
         return nome_produto
     
+    def listar_produtos(self):
+        ordem_id_produtos = []
+        for p in self._produtos.values():
+            ordem_id_produtos.append(p.id)
+
+        ordem_id_produtos.sort()
+        produtos_ordenados = []
+        quantidade_total_produtos = 0
+
+        for id in ordem_id_produtos:
+            produtos_ordenados.append(self._produtos[id])
+            quantidade_total_produtos += self._produtos[id].quantidade
+
+        return produtos_ordenados, quantidade_total_produtos
+    
+    
+    def aumentar_stock(self, nome_produto, delta_quantidade):
+        nome_produto = normalizar_nome(nome_produto)
+        
+        if delta_quantidade <= 0:
+            raise ExcepcaoSupermercadoStockInvalido(delta_quantidade)
+
+        if self.obter_id_produto(nome_produto) is None:
+            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto)
+
+        self._produtos[self.obter_id_produto(nome_produto)].quantidade += delta_quantidade
+        return nome_produto
+
+    def atualizar_preco(self, nome_produto, novo_preco):
+        nome_produto = normalizar_nome(nome_produto)
+        novo_preco = round(novo_preco, 2)
+        
+        if self.obter_id_produto(nome_produto) is None:
+            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto)
+        
+        if novo_preco <= 0:
+            raise ExcepcaoSupermercadoPrecoInvalido(novo_preco)
+
+        self._produtos[self.obter_id_produto(nome_produto)].preco = novo_preco
+        return nome_produto
+
     #------------------------------
     # Clientes
     #------------------------------

@@ -97,9 +97,9 @@ class Processador:
         if nr_total_categorias == 0:
             res = "Sem Categorias"
         else:
-            res = "\nTotal Categorias: " + str(nr_total_categorias) + "\n" + "Total Produtos: " + str(nr_total_produtos)
+            res = f"\nTotal Categorias: {nr_total_categorias} \nTotal Produtos: {nr_total_produtos}\n"
             for c in categorias:
-                res2 = "\n" + str(c.id) + " - " + str(c.nome) + " (" + str(c.obter_numero_produtos()) + " produtos);"
+                res2 = f"\n{c.id} - {c.nome} ({c.obter_numero_produtos()} produtos);"
                 res += res2
         return res
 
@@ -118,12 +118,30 @@ class Processador:
 
     def _cmd_lista_produtos(self, args):
         self._validar_n_args(args, 0)
+        produtos, quantidade_total_produtos = self.loja.listar_produtos()
+
+        nr_total_produtos = len(produtos)
+
+        if nr_total_produtos == 0:
+            res = "Sem Produtos"
+        else:
+            res = f"\nTotal Produtos: {nr_total_produtos}\nTotal Quantidade: {quantidade_total_produtos}\n"
+            for p in produtos:
+                res2 = f"\n{p.id} - {p._nome_produto} ({p._nome_categoria}, {p.preco} euros, {p.quantidade} unidades);"
+                res += res2
+        return res
 
     def _cmd_aumenta_stock(self, args):
         self._validar_n_args(args, 2)
+        nome_produto , delta_quantidade= args[0], int(args[1])
+        produto = self.loja.aumentar_stock(nome_produto, delta_quantidade)
+        return f"Stock do produto {produto} aumentado em {delta_quantidade} unidades com sucesso."
 
     def _cmd_atualiza_preco(self, args):
         self._validar_n_args(args, 2)
+        nome_produto, novo_preco= args[0], float(args[1])
+        produto = self.loja.atualizar_preco(nome_produto, novo_preco)
+        return f"O preco do produto {produto} foi atualizado para {novo_preco} com sucesso."
 
     def _cmd_cria_cliente(self, args):
         self._validar_n_args(args, 3)
