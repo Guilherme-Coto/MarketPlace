@@ -50,3 +50,26 @@ class ExcepcaoSupermercadoCategoriaJaExistente(ExcepcaoSupermercado):
     def __init__(self, nome_categoria):
         super().__init__(f"A categoria {nome_categoria} já existe. ")
 
+
+#usado para o comando remover categoria
+class ExcepcaoSupermercadoCategoriaComStock(ExcepcaoSupermercado):
+    def __init__(self, nome_categoria):
+        super().__init__(f"A categoria {nome_categoria} contém produtos com quantidade disponível superior a zero.")
+
+class ExcepcaoSupermercadoCategoriaNaoExistente(ExcepcaoSupermercado):
+    def __init__(self, nome_categoria):
+        super().__init__(f"A categoria {nome_categoria} não existe.")
+
+#usados para criar produto
+class ExcepcaoSupermercadoProdutoJaExistente(ExcepcaoSupermercado):
+    def __init__(self, nome_produto):
+        super().__init__(f"O produto {nome_produto} já existe. ")
+
+class ExcepcaoSupermercadoPrecoInvalido(ExcepcaoSupermercado):
+    def __init__(self, preco):
+        super().__init__(f"O preco {preco} tem de ser um valor númerico positivo e superior a zero.")
+
+class ExcepcaoSupermercadoStockInvalido(ExcepcaoSupermercado):
+    def __init__(self, quantidade):
+        super().__init__(f"A quantidade {quantidade} tem de ser um valor númerico inteiro maior ou igual a zero.")
+

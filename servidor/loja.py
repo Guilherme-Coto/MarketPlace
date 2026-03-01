@@ -1,18 +1,21 @@
 from shared.utilities import normalizar_nome
-from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente
+from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido
 from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
 from servidor.cliente import Cliente
+from servidor.produto import Produto
 
 class Loja:
 
     def __init__(self):
         self._categorias = {}
         self._clientes = {}
+        self._produtos = {}
 
     def reset(): 
         Categoria._contador_global = 1
         # TODO: MUITO IMPORTANTE Completar esta funcao para Testes Unitários puderem executar sem problemas
+        Produto._contador_global = 1
 
     # -----------------------------
     # Categorias
@@ -30,6 +33,12 @@ class Loja:
             if nome == c.nome: 
                 return c.id
         return None
+    
+    def obter_id_produto(self, nome):
+        for p in self._produtos.values():
+            if nome == p._nome_produto:
+                return p.id
+        return None
 
     def listar_categorias(self):
         ordem_id_categoria = []
@@ -42,6 +51,42 @@ class Loja:
             categorias_ordenadas.append(self._categorias[id])
 
         return categorias_ordenadas
+    
+    def remover_categoria(self, nome):
+        nome = normalizar_nome(nome)
+        if self.obter_id_categoria(nome) is None:
+            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome)
+
+        for p in self._produtos.values():
+            if p._nome_categoria == nome and p.quantidade > 0:
+                raise ExcepcaoSupermercadoCategoriaComStock(nome)
+        self._categorias.pop(self.obter_id_categoria(nome))
+        return nome
+    
+    #------------------------------
+    # Produtos
+    #------------------------------
+
+    def criar_produto(self, nome_produto, nome_categoria, preco, quantidade):
+        nome_produto = normalizar_nome(nome_produto)
+        nome_categoria = normalizar_nome(nome_categoria)
+        preco = round(preco, 2)
+
+        if self.obter_id_categoria(nome_categoria) is None:
+            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome_categoria)
+
+        if self.obter_id_produto(nome_produto) is not None:
+            raise ExcepcaoSupermercadoProdutoJaExistente(nome_produto)
+
+        if preco <= 0:
+            raise ExcepcaoSupermercadoPrecoInvalido(preco)
+        if quantidade < 0:
+            raise ExcepcaoSupermercadoStockInvalido(quantidade)
+
+        cria_produto = Produto(nome_produto, nome_categoria, preco, quantidade)
+        self._produtos[cria_produto.id] = cria_produto
+        self._categorias[self.obter_id_categoria(nome_categoria)].adicionar_numero_produtos()
+        return nome_produto
     
     #------------------------------
     # Clientes
