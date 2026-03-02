@@ -24,3 +24,14 @@ class Cliente:
             return self.carrinho.pop(produto)
         else:
             return 0
+        
+    def obter_carrinho(self):
+        return self.carrinho
+    
+    #função que retorna os produtos do carrinho
+    def quantidade_produtos_carrinho(self):
+        return len(self.carrinho.keys())
+
+    #função que retorna a quantidade somada dos produtos do carrinho
+    def quantidade_carrinho(self):
+        return sum(self.carrinho.values())

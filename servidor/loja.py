@@ -162,6 +162,10 @@ class Loja:
 
         return clientes_ordenados
 
+
+    #------------------------------
+    # Carrinho (dos clientes)
+    #------------------------------
     def adicionar_produto_carrinho(self, id_cliente, nome, quantidade):
         if quantidade <= 0:
             raise ExcepcaoSupermercadoStockInvalido(quantidade)
@@ -184,7 +188,7 @@ class Loja:
 
     def remover_produto_carrinho(self, id_cliente, nome):
         id_p = self.obter_id_produto(nome)
-        
+
         if int(id_cliente) not in self._clientes.keys():
             raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
 
@@ -198,4 +202,30 @@ class Loja:
             return nome
         else:
             raise ExcepcaoSupermercadoProdutoNaoExiste(nome)
-                        
+    
+    def lista_carrinho(self, id_cliente):
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+        
+        carrinho = self._clientes[id_cliente].obter_carrinho()
+
+        lista_carrinho = []
+
+        for c in carrinho.keys():
+            id_p = self.obter_id_produto(c)
+            produto = self._produtos[id_p] #produto desta entrada do carrinho
+            categoria = produto._nome_categoria #categoria
+            lista_carrinho.append(f"{id_p} - {c}({self.obter_id_categoria(categoria)} - {categoria}, {produto.preco} euros, {carrinho[c]} unidades);")
+
+        return lista_carrinho
+    
+    def obter_quantidade_produtos_carrinho(self, id_cliente):
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+        return self._clientes[id_cliente].quantidade_produtos_carrinho()
+    
+    def obter_quantidade_carrinho(self, id_cliente):
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+        
+        return self._clientes[id_cliente].quantidade_carrinho()

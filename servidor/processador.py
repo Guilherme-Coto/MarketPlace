@@ -174,6 +174,20 @@ class Processador:
 
     def _cmd_lista_carrinho(self, args):
         self._validar_n_args(args, 1)
+        nr_total_produtos = self.loja.obter_quantidade_produtos_carrinho(int(args[0]))
+
+        if(nr_total_produtos == 0):
+            return "Carrinho vazio."
+        
+        nr_quantidade_total = self.loja.obter_quantidade_carrinho(int(args[0]))
+        carrinho = self.loja.lista_carrinho(int(args[0]))
+
+        res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: euros\n"
+
+        for entrada in carrinho:
+            res += "\n" + entrada
+    
+        return res
 
     def _cmd_checkout(self, args):
         self._validar_n_args(args, 1)
