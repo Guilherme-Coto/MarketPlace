@@ -199,7 +199,7 @@ class Processador:
         self._validar_n_args(args, 1)
         encomendas = self.loja.lista_encomenda(int(args[0]))
         cliente = self.loja.obter_cliente_pelo_id(int(args[0]))
-        categorias_top = self.loja.categoria_top_encomendas_cliente()
+        categorias_top = self.loja.categoria_top_encomendas_cliente(int(args[0]))
 
 
         res += f"Cliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"

@@ -1,4 +1,5 @@
 from datetime import datetime
+from copy import copy
 from shared.utilities import normalizar_nome
 
 from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste, ExcepcaoSupermercadoProdutoNaoExistente, ExcepcaoSupermercadoClienteNaoExiste
@@ -271,7 +272,7 @@ class Loja:
         encomenda = Encomenda(id_cliente, datetime.now(), soma)
 
         for c in carrinho.keys():
-            encomenda.adiciona_produto(self._produtos[self.obter_id_produto[c]].copy()) #faz uma cópia do produto e das suas variáveis 
+            encomenda.adiciona_produto(copy(self._produtos[self.obter_id_produto(c)])) #faz uma cópia do produto e das suas variáveis 
 
         self._clientes[id_cliente].esvazia_carrinho() #esvazia o carrinho do cliente    
 
@@ -292,7 +293,7 @@ class Loja:
         total_produtos = 0
         
         for e in encomendas_clientes:
-            total_produtos += len(encomendas_clientes.produtos_da_encomenda())
+            total_produtos += len(e.produtos_da_encomenda())
 
         return total_produtos
     
@@ -301,27 +302,29 @@ class Loja:
         preco_total = 0
 
         for e in encomendas_clientes:
-            for p in encomendas_clientes.produtos_da_encomenda():
+            for p in e.produtos_da_encomenda():
                 preco_total += p.obter_preco()
         
         return preco_total
     
     def categoria_top_encomendas_cliente(self, id_cliente):
         encomendas_clientes = self.lista_encomenda(id_cliente)
-
+        print(encomendas_clientes)
         lista_categorias = {}
-
+        
         for e in encomendas_clientes:
+            print(e.id_cliente)
             for p in e.produtos_da_encomenda():
                 if p.obter_categoria() not in lista_categorias.keys():
                     lista_categorias[p.obter_categoria()] = 1
                 else:
                     lista_categorias[p.obter_categoria()] += 1
         
-        categorias = []
-        categorias.append(lista_categorias.keys()[0]) #adiciona uma categoria inicial
 
-        for l in lista_categorias.keys()[1:]:
+        categorias = []
+        categorias.append(list(lista_categorias.keys())[0]) #adiciona uma categoria inicial
+
+        for l in list(lista_categorias.keys())[1:]:
             if lista_categorias[l] > lista_categorias[categorias[0]]:
                 categorias = [] #limpa a lista
                 categorias.append(l)
