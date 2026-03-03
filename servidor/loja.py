@@ -144,8 +144,10 @@ class Loja:
         if self.obter_id_cliente(email) is not None:
             #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
             raise ExcepcaoSupermercado("O email do cliente já existe.")
+        
+        nome = normalizar_nome(nome)
 
-        cliente = Cliente(nome.strip(), email, password) #verificar depois o nome redudante
+        cliente = Cliente(nome, email, password) #verificar depois o nome redudante
         self._clientes[cliente.id] = cliente    
         return cliente
 
@@ -178,14 +180,14 @@ class Loja:
     #------------------------------
 
     def adicionar_produto_carrinho(self, id_cliente, nome, quantidade):
+        nome = normalizar_nome(nome)
+
         if quantidade <= 0:
             raise ExcepcaoSupermercadoStockInvalido(quantidade)
         id_p = self.obter_id_produto(nome)
 
         if int(id_cliente) not in self._clientes.keys():
             raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
-
-        nome = normalizar_nome(nome)
         
         if id_p is not None:
             if self._produtos[id_p].quantidade - quantidade >= 0: #verifica stock
@@ -198,12 +200,12 @@ class Loja:
             raise ExcepcaoSupermercadoProdutoNaoExiste(nome)
 
     def remover_produto_carrinho(self, id_cliente, nome):
+        nome = normalizar_nome(nome)
+        
         id_p = self.obter_id_produto(nome)
 
         if int(id_cliente) not in self._clientes.keys():
             raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
-
-        nome = normalizar_nome(nome)
         
         if id_p is not None:
             quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome)
