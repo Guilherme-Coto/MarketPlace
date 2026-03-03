@@ -12,6 +12,12 @@ class Cliente:
     def obter_id(self): 
         return self.id
     
+    def obter_nome_cliente(self):
+        return self.nome
+    
+    def obter_email(self):
+        return self.email
+    
     def adiciona_produto_carrinho(self, produto, quantidade):
         #aqui suponho que o produto já vem verificado mas perguntar se é necessário colocar no contrato da função
         if produto in self.carrinho.keys():

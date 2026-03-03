@@ -159,7 +159,7 @@ class Processador:
         else:
             res = f"Total Clientes: {nr_clientes}\n"
             for c in clientes:
-                res += f"\n{c.id} - {c.nome} ({c.email});"
+                res += f"\n{c.obter_id()} - {c.obter_nome_cliente()} ({c.obter_email()});"
         return res
 
     def _cmd_adiciona_produto_carrinho(self, args):
@@ -202,7 +202,7 @@ class Processador:
         categorias_top = self.loja.categoria_top_encomendas_cliente()
 
 
-        res += f"CLiente: {cliente.nome} {cliente.email}\n"
+        res += f"Cliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
         res += f"Total Encomendas: {len(encomendas)}\n"
         res += f"Total Produtos: {self.loja.total_produtos_encomendas_cliente(int(args[0]))}\n"
         res += f"Total Preço: {self.loja.total_preco_encomendas_cliente(int[args[0]])}\n"
