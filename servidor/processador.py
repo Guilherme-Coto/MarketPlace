@@ -159,7 +159,7 @@ class Processador:
         else:
             res = f"Total Clientes: {nr_clientes}\n"
             for c in clientes:
-                res += f"\n{c.id} - {c.nome} ({c.email});"
+                res += f"\n{c.obter_id()} - {c.obter_nome_cliente()} ({c.obter_email()});"
         return res
 
     def _cmd_adiciona_produto_carrinho(self, args):
@@ -200,7 +200,7 @@ class Processador:
         encomendas = self.loja.lista_encomenda(int(args[0]))
         cliente = self.loja.obter_cliente_pelo_id(int(args[0]))
 
-        res += f"CLiente: {cliente.nome} {cliente.email}\n"
+        res += f"Cliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
         res += f"Total Encomendas: {len(encomendas)}\n"
         
         nr_total_produtos = 0
