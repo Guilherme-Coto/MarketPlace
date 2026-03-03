@@ -277,6 +277,7 @@ class Loja:
             encomenda.adiciona_produto(copy(self._produtos[self.obter_id_produto(c)])) #faz uma cópia do produto e das suas variáveis 
 
         self._clientes[id_cliente].esvazia_carrinho() #esvazia o carrinho do cliente    
+        self._encomendas[encomenda.obter_id()] = encomenda
 
     def lista_encomenda(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
@@ -285,8 +286,8 @@ class Loja:
         encomendas_cliente = []
 
         for e in self._encomendas.keys():
-            if e.id_cliente == id_cliente:
-                encomendas_cliente.append(e)
+            if self._encomendas[e].id_cliente == id_cliente:
+                encomendas_cliente.append(self._encomendas[e])
 
         return encomendas_cliente
     
@@ -311,11 +312,11 @@ class Loja:
     
     def categoria_top_encomendas_cliente(self, id_cliente):
         encomendas_clientes = self.lista_encomenda(id_cliente)
-        print(encomendas_clientes)
         lista_categorias = {}
         
+        print(encomendas_clientes)
+
         for e in encomendas_clientes:
-            print(e.id_cliente)
             for p in e.produtos_da_encomenda():
                 if p.obter_categoria() not in lista_categorias.keys():
                     lista_categorias[p.obter_categoria()] = 1
