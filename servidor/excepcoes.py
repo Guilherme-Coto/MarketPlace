@@ -94,3 +94,8 @@ class ExcepcaoSupermercadoClienteNaoExiste(ExcepcaoSupermercado):
 class ExcepcaoSupermercadoProdutoNaoEncontrado(ExcepcaoSupermercado):
     def __init__(self, nome):
         super().__init__(f"O produto {nome} não está no carrinnho.")
+
+#exceção do carrinho vazio
+class ExcepcaoSupermercadoCarrinhoVazio(ExcepcaoSupermercado):
+    def __init__(self, id):
+        super().__init__(f"O carrinho do cliente com o id {id} está vazio.")

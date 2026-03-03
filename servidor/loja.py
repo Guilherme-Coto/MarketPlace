@@ -1,7 +1,7 @@
 from shared.utilities import normalizar_nome
 
 from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste, ExcepcaoSupermercadoProdutoNaoExistente, ExcepcaoSupermercadoClienteNaoExiste
-from servidor.excepcoes import ExcepcaoSupermercadoProdutoNaoEncontrado
+from servidor.excepcoes import ExcepcaoSupermercadoProdutoNaoEncontrado, ExcepcaoSupermercadoCarrinhoVazio
 from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
 from servidor.cliente import Cliente
@@ -166,6 +166,7 @@ class Loja:
     #------------------------------
     # Carrinho (dos clientes)
     #------------------------------
+
     def adicionar_produto_carrinho(self, id_cliente, nome, quantidade):
         if quantidade <= 0:
             raise ExcepcaoSupermercadoStockInvalido(quantidade)
@@ -229,3 +230,24 @@ class Loja:
             raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
         
         return self._clientes[id_cliente].quantidade_carrinho()
+    
+    def obter_valor_total_carrinho(self, id_cliente):
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+        
+        carrinho = self._clientes[id_cliente].obter_carrinho()
+        preco = 0.0
+
+        for c in carrinho.keys():
+            preco += carrinho[c] * self._produtos[self.obter_id_produto(c)].preco #quantidade * preço
+
+        return preco
+
+    def checkout_carrinho_cliente(self, id_cliente):
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+        
+        if(self._clientes[id_cliente].quantidade_produtos_carrinho() == 0):
+            raise ExcepcaoSupermercadoCarrinhoVazio(id_cliente)
+        
+        

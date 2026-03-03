@@ -181,8 +181,9 @@ class Processador:
         
         nr_quantidade_total = self.loja.obter_quantidade_carrinho(int(args[0]))
         carrinho = self.loja.lista_carrinho(int(args[0]))
+        preco_total = self.loja.obter_valor_total_carrinho(int[args[0]])
 
-        res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: euros\n"
+        res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: {preco_total} euros\n"
 
         for entrada in carrinho:
             res += "\n" + entrada
