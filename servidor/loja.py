@@ -167,6 +167,11 @@ class Loja:
 
         return clientes_ordenados
 
+    def obter_cliente_pelo_id(self, id_cliente):
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+        
+        return self._clientes[id_cliente]
 
     #------------------------------
     # Carrinho (dos clientes)
@@ -222,7 +227,7 @@ class Loja:
             produto = self._produtos[id_p] #produto desta entrada do carrinho
             categoria = produto._nome_categoria #categoria
             #alterar isto para o processador.py
-            lista_carrinho.append(f"{id_p} - {c} ({self.obter_id_categoria(categoria)}-{categoria},{produto.preco} euros, {carrinho[c]} unidades);")
+            lista_carrinho.append(f"{id_p} - {c} ({self.obter_id_categoria(categoria)}-{categoria}, {produto.preco} euros, {carrinho[c]} unidades);")
 
         return lista_carrinho
     
@@ -249,6 +254,10 @@ class Loja:
 
         return preco
 
+    #------------------------------
+    # Encomendas
+    #------------------------------
+    
     def checkout_carrinho_cliente(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
             raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
@@ -259,9 +268,28 @@ class Loja:
         carrinho = self._clientes[id_cliente].obter_carrinho()
         soma = self.obter_valor_total_carrinho(id_cliente) #calcula o preço total do carrinnho
 
-        encomenda = Encomenda(datetime.now(), soma)
+        encomenda = Encomenda(id_cliente, datetime.now(), soma)
 
         for c in carrinho.keys():
-            encomenda.adiciona_produto(c, carrinho[c], self._produtos[self.obter_id_produto(c)].preco) 
+            encomenda.adiciona_produto(self._produtos[self.obter_id_produto[c]].copy()) #faz uma cópia do produto e das suas variáveis 
 
-        self._clientes[id_cliente].esvazia_carrinho() #esvazia o carrinho do cliente
+        self._clientes[id_cliente].esvazia_carrinho() #esvazia o carrinho do cliente    
+
+    def lista_encomenda(self, id_cliente):
+        if int(id_cliente) not in self._clientes.keys():
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+    
+        encomendas_cliente = []
+
+        for e in self._encomendas.keys():
+            if e.id_cliente == id_cliente:
+                encomendas_cliente.append(e)
+
+        return encomendas_cliente
+    
+    def total_produtos_encomendas_clientes(self, id_cliente):
+        encomendas_clientes = self.lista_encomenda(id_cliente)
+        total_produtos = 0
+        
+        for e in encomendas_clientes:
+            #total_produtos += encomendas_clientes.produtos
