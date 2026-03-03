@@ -287,9 +287,45 @@ class Loja:
 
         return encomendas_cliente
     
-    def total_produtos_encomendas_clientes(self, id_cliente):
+    def total_produtos_encomendas_cliente(self, id_cliente):
         encomendas_clientes = self.lista_encomenda(id_cliente)
         total_produtos = 0
         
         for e in encomendas_clientes:
-            #total_produtos += encomendas_clientes.produtos
+            total_produtos += len(encomendas_clientes.produtos_da_encomenda())
+
+        return total_produtos
+    
+    def total_preco_encomendas_cliente(self, id_cliente):
+        encomendas_clientes = self.lista_encomenda(id_cliente)
+        preco_total = 0
+
+        for e in encomendas_clientes:
+            for p in encomendas_clientes.produtos_da_encomenda():
+                preco_total += p.obter_preco()
+        
+        return preco_total
+    
+    def categoria_top_encomendas_cliente(self, id_cliente):
+        encomendas_clientes = self.lista_encomenda(id_cliente)
+
+        lista_categorias = {}
+
+        for e in encomendas_clientes:
+            for p in e.produtos_da_encomenda():
+                if p.obter_categoria() not in lista_categorias.keys():
+                    lista_categorias[p.obter_categoria()] = 1
+                else:
+                    lista_categorias[p.obter_categoria()] += 1
+        
+        categorias = []
+        categorias.append(lista_categorias.keys()[0]) #adiciona uma categoria inicial
+
+        for l in lista_categorias.keys()[1:]:
+            if lista_categorias[l] > lista_categorias[categorias[0]]:
+                categorias = [] #limpa a lista
+                categorias.append(l)
+            elif lista_categorias[l] == lista_categorias[categorias[0]]:
+                categorias.append(l)
+
+        return categorias        

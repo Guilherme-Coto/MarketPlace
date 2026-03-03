@@ -199,13 +199,35 @@ class Processador:
         self._validar_n_args(args, 1)
         encomendas = self.loja.lista_encomenda(int(args[0]))
         cliente = self.loja.obter_cliente_pelo_id(int(args[0]))
+        categorias_top = self.loja.categoria_top_encomendas_cliente()
+
 
         res += f"CLiente: {cliente.nome} {cliente.email}\n"
         res += f"Total Encomendas: {len(encomendas)}\n"
-        
-        nr_total_produtos = 0
-        
+        res += f"Total Produtos: {self.loja.total_produtos_encomendas_cliente(int(args[0]))}\n"
+        res += f"Total Preço: {self.loja.total_preco_encomendas_cliente(int[args[0]])}\n"
+    
+        res += f"Categoria Top: {categorias_top[0]}"
 
+        if(len(categorias_top) > 1):
+            for ct in categorias_top[1:]:
+                res += f", {ct}"
+
+        res += "\n"
+
+        for e in encomendas:
+            res += f"ID Encomenda: {e.obter_id()}\n"
+            res += f"Data Encomenda: {e.obter_data()}\n"
+            res += f"Total Produtos: {len(e.produtos_da_encomenda)}\n"
+            res += f"Total Quantidade: #calcular depois\n"
+            res += f"Total Preço: {e.total}\n"
+
+            for p in e.produtos_da_encomenda():
+                res += f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);"
+            
+            res += "\n\n"
+
+        return res
 
     def _cmd_sai_aplicacao(self, args):
         self._validar_n_args(args, 0)
