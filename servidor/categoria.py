@@ -9,6 +9,9 @@ class Categoria:
 
     def obter_id(self): 
         return self.id
+    
+    def obter_nome(self):
+        return self.nome
 
     def obter_numero_produtos(self):
         return self._numero_produtos
