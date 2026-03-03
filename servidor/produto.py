@@ -8,3 +8,18 @@ class Produto:
         self.preco = preco
         self.quantidade = quantidade
         Produto._contador_global += 1
+
+    def obter_id(self):
+        return self.id
+
+    def obter_categoria(self):
+        return self._nome_categoria
+
+    def obter_preco(self):
+        return self.preco
+
+    def obter_quantidade(self):
+        return self.quantidade
+
+    def obter_nome_produto(self):
+        return self._nome_produto

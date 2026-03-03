@@ -82,7 +82,7 @@ class Processador:
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
         categoria = self.loja.criar_categoria(nome_categoria)
-        return f"Categoria {categoria.nome} criada com sucesso."
+        return f"Categoria {categoria.obter_nome()} criada com sucesso."
 
     def _cmd_lista_categoria(self, args):
         self._validar_n_args(args, 0)
@@ -99,7 +99,7 @@ class Processador:
         else:
             res = f"\nTotal Categorias: {nr_total_categorias} \nTotal Produtos: {nr_total_produtos}\n"
             for c in categorias:
-                res2 = f"\n{c.id} - {c.nome} ({c.obter_numero_produtos()} produtos);"
+                res2 = f"\n{c.obter_id()} - {c.obter_nome()} ({c.obter_numero_produtos()} produtos);"
                 res += res2
         return res
 
@@ -127,7 +127,7 @@ class Processador:
         else:
             res = f"\nTotal Produtos: {nr_total_produtos}\nTotal Quantidade: {quantidade_total_produtos}\n"
             for p in produtos:
-                res2 = f"\n{p.id} - {p._nome_produto} ({p._nome_categoria}, {p.preco} euros, {p.quantidade} unidades);"
+                res2 = f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);"
                 res += res2
         return res
 
