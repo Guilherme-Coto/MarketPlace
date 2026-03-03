@@ -146,7 +146,7 @@ class Processador:
     def _cmd_cria_cliente(self, args):
         self._validar_n_args(args, 3)
         cliente = self.loja.criar_cliente(args[0], args[1], args[2])
-        return f"Cliente criado com sucesso com identificador único {cliente.obter_id}"
+        return f"Cliente criado com sucesso com identificador único {cliente.obter_id()}"
 
     def _cmd_lista_clientes(self, args):
         self._validar_n_args(args, 0)
@@ -181,7 +181,7 @@ class Processador:
         
         nr_quantidade_total = self.loja.obter_quantidade_carrinho(int(args[0]))
         carrinho = self.loja.lista_carrinho(int(args[0]))
-        preco_total = self.loja.obter_valor_total_carrinho(int[args[0]])
+        preco_total = self.loja.obter_valor_total_carrinho(int(args[0]))
 
         res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: {preco_total} euros\n"
 
@@ -192,6 +192,8 @@ class Processador:
 
     def _cmd_checkout(self, args):
         self._validar_n_args(args, 1)
+        self.loja.checkout_carrinho_cliente(int(args[0]))
+        return "Checkout de carrinho de compras efetuado com sucesso. Encomenda criada com sucesso a partir do carrinho."
 
     def _cmd_lista_encomenda(self, args):
         self._validar_n_args(args, 1)

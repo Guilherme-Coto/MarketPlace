@@ -35,3 +35,7 @@ class Cliente:
     #função que retorna a quantidade somada dos produtos do carrinho
     def quantidade_carrinho(self):
         return sum(self.carrinho.values())
+    
+    #função que esvazia o carrinho do cliente
+    def esvazia_carrinho(self):
+        self.carrinho = {}

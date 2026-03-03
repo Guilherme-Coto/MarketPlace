@@ -1,3 +1,4 @@
+from datetime import datetime
 from shared.utilities import normalizar_nome
 
 from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste, ExcepcaoSupermercadoProdutoNaoExistente, ExcepcaoSupermercadoClienteNaoExiste
@@ -6,6 +7,9 @@ from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
 from servidor.cliente import Cliente
 from servidor.produto import Produto
+from servidor.encomenda import Encomenda
+
+
 
 class Loja:
 
@@ -13,6 +17,7 @@ class Loja:
         self._categorias = {}
         self._clientes = {}
         self._produtos = {}
+        self._encomendas = {}
 
     def reset(): 
         Categoria._contador_global = 1
@@ -216,7 +221,8 @@ class Loja:
             id_p = self.obter_id_produto(c)
             produto = self._produtos[id_p] #produto desta entrada do carrinho
             categoria = produto._nome_categoria #categoria
-            lista_carrinho.append(f"{id_p} - {c}({self.obter_id_categoria(categoria)} - {categoria}, {produto.preco} euros, {carrinho[c]} unidades);")
+            #alterar isto para o processador.py
+            lista_carrinho.append(f"{id_p} - {c} ({self.obter_id_categoria(categoria)}-{categoria},{produto.preco} euros, {carrinho[c]} unidades);")
 
         return lista_carrinho
     
@@ -250,4 +256,12 @@ class Loja:
         if(self._clientes[id_cliente].quantidade_produtos_carrinho() == 0):
             raise ExcepcaoSupermercadoCarrinhoVazio(id_cliente)
         
-        
+        carrinho = self._clientes[id_cliente].obter_carrinho()
+        soma = self.obter_valor_total_carrinho(id_cliente) #calcula o preço total do carrinnho
+
+        encomenda = Encomenda(datetime.now(), soma)
+
+        for c in carrinho.keys():
+            encomenda.adiciona_produto(c, carrinho[c], self._produtos[self.obter_id_produto(c)].preco) 
+
+        self._clientes[id_cliente].esvazia_carrinho() #esvazia o carrinho do cliente
