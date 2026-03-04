@@ -25,6 +25,18 @@ def main():
     print("CLIENTE>  - Envio de comandos ao servidor")
     print("CLIENTE>  - Receção e processamento de respostas")
 
+    while True:
+        cliente.criar_socket_cliente()
+        comando = input("CLIENTE> Escreva mensagem")
+        cliente.enviar_comando(comando)
+
+        if comando.strip().upper()== "exit":
+            break
+
+        resposta = cliente.recebe_mensagem()
+
+        cliente.close_socket()
+
 
 if __name__ == "__main__":
     main()

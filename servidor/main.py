@@ -20,6 +20,7 @@ def main():
         sys.exit(1)
 
     servidor = TCPSocketServidor(ponto_acesso)
+    servidor.criar_socket_escuta_servidor()
     #TODO: chamar funcoes de rede do servidor ...
     #TODO: apagar e substituir código abaixo por código de sockets
 
@@ -35,11 +36,15 @@ def main():
     
     while True: 
         print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
-        comando = servidor.simula_cliente()
+        cliente = servidor.adicionar_cliente()
+        comando = servidor.recebe_comando(cliente)
         resposta = processador.processar_comando(comando)
-        print(resposta)
-        if comando == 'EXIT': 
+        servidor.enviar_resposta(cliente, resposta)
+        if comando.strip().upper() == 'EXIT':
             break
+        cliente.close()
+        
+    servidor.close_socket()
 
 if __name__ == "__main__":
     main()
