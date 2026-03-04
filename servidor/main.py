@@ -41,7 +41,7 @@ def main():
         resposta = processador.processar_comando(comando)
         servidor.enviar_resposta(cliente, resposta)
         if comando.strip().upper() == 'EXIT':
-            break
+            sys.exit(1)
         cliente.close()
         
     servidor.close_socket()

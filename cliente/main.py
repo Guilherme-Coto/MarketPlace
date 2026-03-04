@@ -31,7 +31,7 @@ def main():
         cliente.enviar_comando(comando)
 
         if comando.strip().upper()== "exit":
-            break
+            sys.exit(1)
 
         resposta = cliente.recebe_mensagem()
         print(resposta)
