@@ -296,10 +296,14 @@ class Loja:
     def total_produtos_encomendas_cliente(self, id_cliente):
         encomendas_clientes = self.lista_encomenda(id_cliente)
         total_produtos = 0
-        
-        for e in encomendas_clientes:
-            total_produtos += len(e.produtos_da_encomenda())
+        produtos_ja_vistos = []
 
+        for e in encomendas_clientes:
+            for p in e.produtos_da_encomenda():
+                if p.obter_nome_produto() not in produtos_ja_vistos:
+                    produtos_ja_vistos.append(p.obter_nome_produto())
+                    total_produtos += 1
+                    
         return total_produtos
     
     def total_preco_encomendas_cliente(self, id_cliente):
@@ -312,12 +316,19 @@ class Loja:
         
         return preco_total
     
+    def quantidade_produtos_encomenda(self, id_encomenda):
+        quantidade_total = 0
+
+        for p in self._encomendas[id_encomenda].produtos_da_encomenda():
+            quantidade_total += p.obter_quantidade()
+
+        return quantidade_total
+
+
     def categoria_top_encomendas_cliente(self, id_cliente):
         encomendas_clientes = self.lista_encomenda(id_cliente)
         lista_categorias = {}
         
-        print(encomendas_clientes)
-
         for e in encomendas_clientes:
             for p in e.produtos_da_encomenda():
                 if p.obter_categoria() not in lista_categorias.keys():
