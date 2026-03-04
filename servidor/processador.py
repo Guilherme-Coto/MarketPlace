@@ -220,7 +220,7 @@ class Processador:
             res += f"Data Encomenda: {e.obter_data()}\n"
             res += f"Total Produtos: {len(e.produtos_da_encomenda())}\n"
             res += f"Total Quantidade: #calcular depois\n"
-            res += f"Total Preço: {e.total}\n"
+            res += f"Total Preço: {e.total} euros\n"
 
             for p in e.produtos_da_encomenda():
                 res += f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);"
