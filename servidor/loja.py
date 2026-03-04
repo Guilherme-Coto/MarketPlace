@@ -141,65 +141,72 @@ class Loja:
     #------------------------------
     # Clientes
     #------------------------------
+
+    #função responsável por criar um novo cliente (faz o retorno do mesmo)
     def criar_cliente(self, nome, email, password):
         if self.obter_id_cliente(email) is not None:
             #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
             raise ExcepcaoSupermercado("O email do cliente já existe.")
         
-        nome = normalizar_nome(nome)
+        nome = normalizar_nome(nome) #normalização do nome do cliente
 
-        cliente = Cliente(nome, email, password) #verificar depois o nome redudante
+        cliente = Cliente(nome, email, password)
         self._clientes[cliente.id] = cliente    
         return cliente
 
+    #função que retorna o id do cliente com base no email
     def obter_id_cliente(self, email):
         for c in self._clientes.values():
-            if c.email.lower() == email.lower():
+            if c.email.lower() == email.lower(): #compara os emails em minusculas
                 return c.obter_id
         return None
     
+    #função que lista os clientes que estão na loja
     def listar_clientes(self):
         ordem_id_clientes = []
         for c in self._clientes.values():
-            ordem_id_clientes.append(c.id)
+            ordem_id_clientes.append(c.id) #insere na lista os ids dos clientes
         
-        ordem_id_clientes.sort()
+        ordem_id_clientes.sort() #ordena os ids dos clientes
         clientes_ordenados = []
         for id in ordem_id_clientes:
-            clientes_ordenados.append(self._clientes[id])
+            clientes_ordenados.append(self._clientes[id]) #adiciona à lista os clientes pela ordem do id
 
         return clientes_ordenados
 
+    #função que retorna um objeto do tipo cliente com base no id
     def obter_cliente_pelo_id(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
-        return self._clientes[id_cliente]
+        return self._clientes[id_cliente] 
 
     #------------------------------
     # Carrinho (dos clientes)
     #------------------------------
 
+    #função que adiciona um produto com a respetiva quantidade ao carrinho de um cliente
     def adicionar_produto_carrinho(self, id_cliente, nome, quantidade):
         nome = normalizar_nome(nome)
 
         if quantidade <= 0:
-            raise ExcepcaoSupermercadoStockInvalido(quantidade)
+            raise ExcepcaoSupermercadoStockInvalido(quantidade) #lança uma exceção se a quantidade for inválida
         id_p = self.obter_id_produto(nome)
 
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
-        if id_p is not None:
+        if id_p is not None: 
             if self._produtos[id_p].quantidade - quantidade >= 0: #verifica stock
                 self._produtos[id_p].quantidade -= quantidade
                 self._clientes[int(id_cliente)].adiciona_produto_carrinho(nome, quantidade)
                 return nome
             else: 
-                raise ExcepcaoSupermercadoStockDisponivelInvalido(quantidade)
+                raise ExcepcaoSupermercadoStockDisponivelInvalido(quantidade) #lança uma exceção caso o stock deste produto esteja indisponível
         else:
-            raise ExcepcaoSupermercadoProdutoNaoExiste(nome)
+            raise ExcepcaoSupermercadoProdutoNaoExiste(nome) #lança uma exceção caso o produto não exista
 
+    #função que remove um produto do carrinho de um cliente
     def remover_produto_carrinho(self, id_cliente, nome):
         nome = normalizar_nome(nome)
         
@@ -312,7 +319,7 @@ class Loja:
 
         for e in encomendas_clientes:
             for p in e.produtos_da_encomenda():
-                preco_total += p.obter_preco()
+                preco_total += p.obter_preco() * p.obter_quantidade()
         
         return preco_total
     
@@ -332,15 +339,15 @@ class Loja:
         for e in encomendas_clientes:
             for p in e.produtos_da_encomenda():
                 if p.obter_categoria() not in lista_categorias.keys():
-                    lista_categorias[p.obter_categoria()] = 1
+                    lista_categorias[p.obter_categoria()] = p.obter_quantidade()
                 else:
-                    lista_categorias[p.obter_categoria()] += 1
-        
+                    lista_categorias[p.obter_categoria()] += p.obter_quantidade()
 
         categorias = []
         categorias.append(list(lista_categorias.keys())[0]) #adiciona uma categoria inicial
 
         for l in list(lista_categorias.keys())[1:]:
+            print(str(lista_categorias[l]) + " | " + str(lista_categorias[categorias[0]]))
             if lista_categorias[l] > lista_categorias[categorias[0]]:
                 categorias = [] #limpa a lista
                 categorias.append(l)
