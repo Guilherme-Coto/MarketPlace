@@ -225,6 +225,9 @@ class Processador:
             for p in e.produtos_da_encomenda():
                 res += f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);"
 
+            if(len(encomendas) > 1 and e.obter_id() != encomendas[-1].obter_id()):
+                res += "\n\n"
+
         return res
 
     def _cmd_sai_aplicacao(self, args):
