@@ -202,7 +202,7 @@ class Processador:
         categorias_top = self.loja.categoria_top_encomendas_cliente(int(args[0]))
 
 
-        res = f"Cliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
+        res = f"\nCliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
         res += f"Total Encomendas: {len(encomendas)}\n"
         res += f"Total Produtos: {self.loja.total_produtos_encomendas_cliente(int(args[0]))}\n"
         res += f"Total Preço: {self.loja.total_preco_encomendas_cliente(int(args[0]))}\n"
@@ -220,12 +220,10 @@ class Processador:
             res += f"Data Encomenda: {e.obter_data()}\n"
             res += f"Total Produtos: {len(e.produtos_da_encomenda())}\n"
             res += f"Total Quantidade: {self.loja.quantidade_produtos_encomenda(e.obter_id())}\n"
-            res += f"Total Preço: {e.total}\n"
+            res += f"Total Preço: {e.total} euros\n"
 
             for p in e.produtos_da_encomenda():
                 res += f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);"
-            
-            res += "\n\n"
 
         return res
 

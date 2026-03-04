@@ -14,9 +14,33 @@ class TCPSocketServidor:
 
     def __init__(self, ponto_acesso):
         self.ponto_acesso = ponto_acesso
+        self.sock = None
 
     # TODO: A eliminar (código auxiliar)
-    def simula_cliente(self):
-        return input("SERVIDOR> Escreva mensagem>")
+    #def simula_cliente(self):
+    #   return input("SERVIDOR> Escreva mensagem>")
+
+    def criar_socket_escuta_servidor(self):
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.sock.bind((self.ponto_acesso.endereco_ip, int(self.ponto_acesso.porto)))
+        self.sock.listen(0)
+        return self.sock
+
+    def adicionar_cliente(self):
+        (conn_sock, (addr, port)) = self.sock.accept()
+        print('SERVIDOR> Servidor ligado a %s no porto %s' % (addr, port))
+        return conn_sock
+
+    def recebe_comando(self, cliente):
+        mensagem_bytes = cliente.recv(1024)
+        print("Recebi \'" + mensagem_bytes.decode() + "\'")
+        return mensagem_bytes.decode()
+
+    def enviar_resposta(self, cliente, mensagem):
+        cliente.sendall(mensagem.encode('utf-8'))
+
+    def close_socket(self):
+        self.sock.close()
 
     # TODO: A completar
