@@ -23,3 +23,7 @@ class Produto:
 
     def obter_nome_produto(self):
         return self._nome_produto
+    
+    #Esta função define a quantidade exata do produto
+    def definir_quantidade(self, quantidade):
+        self.quantidade = quantidade

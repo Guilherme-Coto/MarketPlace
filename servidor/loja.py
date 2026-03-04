@@ -274,7 +274,9 @@ class Loja:
         encomenda = Encomenda(id_cliente, datetime.now(), soma)
 
         for c in carrinho.keys():
-            encomenda.adiciona_produto(copy(self._produtos[self.obter_id_produto(c)])) #faz uma cópia do produto e das suas variáveis 
+            produto = copy(self._produtos[self.obter_id_produto(c)]) #faz uma cópia do produto e das suas variáveis 
+            produto.definir_quantidade(carrinho[c]) #define a quantidade pedida na encomenda
+            encomenda.adiciona_produto(produto) 
 
         self._clientes[id_cliente].esvazia_carrinho() #esvazia o carrinho do cliente    
         self._encomendas[encomenda.obter_id()] = encomenda
