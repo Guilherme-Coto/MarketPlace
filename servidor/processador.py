@@ -219,7 +219,7 @@ class Processador:
             res += f"ID Encomenda: {e.obter_id()}\n"
             res += f"Data Encomenda: {e.obter_data()}\n"
             res += f"Total Produtos: {len(e.produtos_da_encomenda())}\n"
-            res += f"Total Quantidade: #calcular depois\n"
+            res += f"Total Quantidade: {self.loja.quantidade_produtos_encomenda(e.obter_id())}\n"
             res += f"Total Preço: {e.total}\n"
 
             for p in e.produtos_da_encomenda():
