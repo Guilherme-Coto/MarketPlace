@@ -87,19 +87,19 @@ class Processador:
     def _cmd_lista_categoria(self, args):
         self._validar_n_args(args, 0)
 
-        categorias = self.loja.listar_categorias()
+        categorias = self.loja.listar_categorias() #obtem dados da Loja (Lógica de Negócio)
 
-        nr_total_categorias = len(categorias)
+        nr_total_categorias = len(categorias) #a partir do tamnaho da linha obtem-se o numero de categorias
         nr_total_produtos = 0
         for c in categorias:
-            nr_total_produtos += c.obter_numero_produtos()
+            nr_total_produtos += c.obter_numero_produtos() #para cada categoria existente na lista obtem-se o número de produtos que lhe é associada
 
-        if nr_total_categorias == 0:
+        if nr_total_categorias == 0: #caso não haja categorias na loja
             res = "Sem Categorias"
         else:
             res = f"\nTotal Categorias: {nr_total_categorias} \nTotal Produtos: {nr_total_produtos}\n"
             for c in categorias:
-                res2 = f"\n{c.obter_id()} - {c.obter_nome()} ({c.obter_numero_produtos()} produtos);"
+                res2 = f"\n{c.obter_id()} - {c.obter_nome()} ({c.obter_numero_produtos()} produtos);" #para cada categoria chama-se os métodos da classe que se deseja
                 res += res2
         return res
 
@@ -107,40 +107,40 @@ class Processador:
     def _cmd_remove_categoria(self,args):
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
-        categoria_remover = self.loja.remover_categoria(nome_categoria)
+        categoria_remover = self.loja.remover_categoria(nome_categoria) #obtem dados da Loja (Lógica de Negócio)
         return f"Categoria {categoria_remover} removida com sucesso."
 
     def _cmd_cria_produto(self, args):
         self._validar_n_args(args, 4)
         nome_produto, nome_categoria, preco, quantidade = args[0], args[1], float(args[2]), int(args[3])
-        cria_produto = self.loja.criar_produto(nome_produto, nome_categoria, preco, quantidade)
+        cria_produto = self.loja.criar_produto(nome_produto, nome_categoria, preco, quantidade) #obtem dados da Loja (Lógica de Negócio)
         return f"Produto {cria_produto} criado com sucesso."
 
     def _cmd_lista_produtos(self, args):
         self._validar_n_args(args, 0)
-        produtos, quantidade_total_produtos = self.loja.listar_produtos()
+        produtos, quantidade_total_produtos = self.loja.listar_produtos() #obtem dados da Loja (Lógica de Negócio)
 
-        nr_total_produtos = len(produtos)
+        nr_total_produtos = len(produtos) #a partir do tamnaho da lista dos produtos obtem-se o numero total dos produtos
 
-        if nr_total_produtos == 0:
+        if nr_total_produtos == 0: #caso não haja produtos na loja
             res = "Sem Produtos"
         else:
             res = f"\nTotal Produtos: {nr_total_produtos}\nTotal Quantidade: {quantidade_total_produtos}\n"
             for p in produtos:
-                res2 = f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);"
+                res2 = f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);" #para cada produto chama-se os métodos da classe que se deseja
                 res += res2
         return res
 
     def _cmd_aumenta_stock(self, args):
         self._validar_n_args(args, 2)
         nome_produto , delta_quantidade= args[0], int(args[1])
-        produto = self.loja.aumentar_stock(nome_produto, delta_quantidade)
+        produto = self.loja.aumentar_stock(nome_produto, delta_quantidade) #obtem dados da Loja (Lógica de Negócio)
         return f"Stock do produto {produto} aumentado em {delta_quantidade} unidades com sucesso."
 
     def _cmd_atualiza_preco(self, args):
         self._validar_n_args(args, 2)
         nome_produto, novo_preco= args[0], float(args[1])
-        produto = self.loja.atualizar_preco(nome_produto, novo_preco)
+        produto = self.loja.atualizar_preco(nome_produto, novo_preco) #obtem dados da Loja (Lógica de Negócio)
         return f"O preco do produto {produto} foi atualizado para {novo_preco} com sucesso."
 
     def _cmd_cria_cliente(self, args):
