@@ -27,7 +27,7 @@ def main():
 
     while True:
         cliente.criar_socket_cliente()
-        comando = input("CLIENTE> Escreva mensagem ")
+        comando = input("CLIENTE> Escreva mensagem>")
         cliente.enviar_comando(comando)
 
         if comando.strip().upper()== "exit":
