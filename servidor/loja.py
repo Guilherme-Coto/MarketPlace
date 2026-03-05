@@ -43,99 +43,105 @@ class Loja:
                 return c.id
         return None
     
+    #função auxiliar para facilitar o acesso ao id de um produto
     def obter_id_produto(self, nome):
         for p in self._produtos.values():
             if nome == p._nome_produto:
                 return p.id
         return None
 
+    #função que lista as categorias que existem na loja
     def listar_categorias(self):
         ordem_id_categoria = []
         for c in self._categorias.values():
-            ordem_id_categoria.append(c.id)
+            ordem_id_categoria.append(c.id) #adiciona a uma lista o id de cada categoria existente
 
-        ordem_id_categoria.sort()
+        ordem_id_categoria.sort() #organiza a lista de ids
         categorias_ordenadas = []
         for id in ordem_id_categoria:
-            categorias_ordenadas.append(self._categorias[id])
+            categorias_ordenadas.append(self._categorias[id]) #põe por ordem dos ids previamente organizados as categorias que lhes são associadas
 
         return categorias_ordenadas
     
+    #função que remove uma categoria 
     def remover_categoria(self, nome):
-        nome = normalizar_nome(nome)
+        nome = normalizar_nome(nome) #normaliza o nome dado para a categoria de forma a evitar erros
         if self.obter_id_categoria(nome) is None:
-            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome)
+            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome) #lança exceção caso a categoria não exista
 
         for p in self._produtos.values():
-            if p._nome_categoria == nome and p.quantidade > 0:
-                raise ExcepcaoSupermercadoCategoriaComStock(nome)
-        self._categorias.pop(self.obter_id_categoria(nome))
+            if p._nome_categoria == nome and p.quantidade > 0: #averigua se a categoria possui algum produto com stock/quantidade superior a zero
+                raise ExcepcaoSupermercadoCategoriaComStock(nome) #lança uma exceção por possuir stock > 0
+        self._categorias.pop(self.obter_id_categoria(nome)) #remove a categoria do dicionário de categorias existente
         return nome
     
     #------------------------------
     # Produtos
     #------------------------------
 
+    #função que cria produtos associados a uma categoria com um preço e uma quantidade definidas
     def criar_produto(self, nome_produto, nome_categoria, preco, quantidade):
-        nome_produto = normalizar_nome(nome_produto)
-        nome_categoria = normalizar_nome(nome_categoria)
-        preco = round(preco, 2)
+        nome_produto = normalizar_nome(nome_produto) #normaliza o nome dado para o produto de forma a evitar erros
+        nome_categoria = normalizar_nome(nome_categoria) #normaliza o nome dado para a categoria de forma a evitar erros
+        preco = round(preco, 2) #arredonda números evitando casos como 3.141592...
 
         if self.obter_id_categoria(nome_categoria) is None:
-            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome_categoria)
+            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome_categoria) #lança uma exceção caso a categoria não exista
 
         if self.obter_id_produto(nome_produto) is not None:
-            raise ExcepcaoSupermercadoProdutoJaExistente(nome_produto)
+            raise ExcepcaoSupermercadoProdutoJaExistente(nome_produto) #lança uma exceção caso o produto já exista
 
         if preco <= 0:
-            raise ExcepcaoSupermercadoPrecoInvalido(preco)
+            raise ExcepcaoSupermercadoPrecoInvalido(preco) #lança uma exceção caso o valor do preço intoduzido seja menor ou igual a zero
         if quantidade < 0:
-            raise ExcepcaoSupermercadoStockInvalido(quantidade)
+            raise ExcepcaoSupermercadoStockInvalido(quantidade) #lança uma exceção caso o valor da quantidade intoduzida seja menor que zero
 
         cria_produto = Produto(nome_produto, nome_categoria, preco, quantidade)
-        self._produtos[cria_produto.id] = cria_produto
-        self._categorias[self.obter_id_categoria(nome_categoria)].adicionar_numero_produtos()
+        self._produtos[cria_produto.id] = cria_produto #associa a um id o produto criado
+        self._categorias[self.obter_id_categoria(nome_categoria)].adicionar_numero_produtos() #adiciona o produto ao número de produtos existente da categoria associada
         return nome_produto
     
+    #lista os produtos que existem na loja
     def listar_produtos(self):
         ordem_id_produtos = []
         for p in self._produtos.values():
-            ordem_id_produtos.append(p.id)
+            ordem_id_produtos.append(p.id) #adiciona a uma lista o id de cada produto existente
 
-        ordem_id_produtos.sort()
+        ordem_id_produtos.sort() #organiza a lista de ids
         produtos_ordenados = []
         quantidade_total_produtos = 0
 
         for id in ordem_id_produtos:
-            produtos_ordenados.append(self._produtos[id])
-            quantidade_total_produtos += self._produtos[id].quantidade
+            produtos_ordenados.append(self._produtos[id]) #põe por ordem dos ids previamente organizados os produtos que lhes são associados
+            quantidade_total_produtos += self._produtos[id].quantidade #adiciona à quantidade total de produtos a quantidade corresponde a cada produto
 
         return produtos_ordenados, quantidade_total_produtos
     
-    
+    #função que aumenta o stock de um determinado produto
     def aumentar_stock(self, nome_produto, delta_quantidade):
-        nome_produto = normalizar_nome(nome_produto)
+        nome_produto = normalizar_nome(nome_produto) #normaliza o nome dado para o produto de forma a evitar erros
         
         if delta_quantidade <= 0:
-            raise ExcepcaoSupermercadoStockInvalido(delta_quantidade)
+            raise ExcepcaoSupermercadoStockInvalido(delta_quantidade) #lança uma exceção caso a quantidade introduzida seja menor ou igual a zero
 
         if self.obter_id_produto(nome_produto) is None:
-            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto)
+            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto) #lança uma exceção cado o produto não exista
 
-        self._produtos[self.obter_id_produto(nome_produto)].quantidade += delta_quantidade
+        self._produtos[self.obter_id_produto(nome_produto)].quantidade += delta_quantidade #adiciona ao stock a quantidade adicional introduzida
         return nome_produto
 
+    #função que atualiza o preço de um determindao produto
     def atualizar_preco(self, nome_produto, novo_preco):
-        nome_produto = normalizar_nome(nome_produto)
-        novo_preco = round(novo_preco, 2)
+        nome_produto = normalizar_nome(nome_produto) #normaliza o nome dado para o produto de forma a evitar erros
+        novo_preco = round(novo_preco, 2) #arredondar numeros evitando casos com 3.141592...
         
         if self.obter_id_produto(nome_produto) is None:
-            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto)
+            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto) #lança uma exceção cado o produto não exista
         
         if novo_preco <= 0:
-            raise ExcepcaoSupermercadoPrecoInvalido(novo_preco)
+            raise ExcepcaoSupermercadoPrecoInvalido(novo_preco) #lança uma exceção caso o preço introduzido seja menor ou igual a zero
 
-        self._produtos[self.obter_id_produto(nome_produto)].preco = novo_preco
+        self._produtos[self.obter_id_produto(nome_produto)].preco = novo_preco #associa o valor do novo preço à variável de preço do produto
         return nome_produto
 
     #------------------------------
