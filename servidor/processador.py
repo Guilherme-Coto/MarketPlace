@@ -145,7 +145,7 @@ class Processador:
 
     def _cmd_cria_cliente(self, args):
         self._validar_n_args(args, 3)
-        cliente = self.loja.criar_cliente(args[0], args[1], args[2])
+        cliente = self.loja.criar_cliente(args[0], args[1], args[2]) #cria um cliente na loja
         return f"Cliente criado com sucesso com identificador único {cliente.obter_id()}"
 
     def _cmd_lista_clientes(self, args):
@@ -155,7 +155,7 @@ class Processador:
 
         nr_clientes = len(clientes)
         if nr_clientes == 0:
-            res = "Sem Clientes"
+            res = "Sem Clientes" #caso a loja retorne 0 clientes
         else:
             res = f"Total Clientes: {nr_clientes}\n"
             for c in clientes:
@@ -164,19 +164,19 @@ class Processador:
 
     def _cmd_adiciona_produto_carrinho(self, args):
         self._validar_n_args(args, 3)
-        nome = self.loja.adicionar_produto_carrinho(args[0], args[1], int(args[2]))
+        nome = self.loja.adicionar_produto_carrinho(args[0], args[1], int(args[2])) #se receber o nome é porque a função concluiu com sucesso
         return f"Produto {nome} adicionado com sucesso ao carrinho."
 
     def _cmd_remove_produto_carrinho(self, args):
         self._validar_n_args(args, 2)
-        nome = self.loja.remover_produto_carrinho(args[0], args[1])
+        nome = self.loja.remover_produto_carrinho(args[0], args[1]) #se receber o nome é porque a função concluiu com sucesso
         return f"Produto {nome} removido com sucesso do carrinho de compras."
 
     def _cmd_lista_carrinho(self, args):
         self._validar_n_args(args, 1)
         nr_total_produtos = self.loja.obter_quantidade_produtos_carrinho(int(args[0]))
 
-        if(nr_total_produtos == 0):
+        if(nr_total_produtos == 0): #caso tenha 0 produtos no carrinho
             return "Carrinho vazio."
         
         nr_quantidade_total = self.loja.obter_quantidade_carrinho(int(args[0]))
@@ -201,14 +201,16 @@ class Processador:
         cliente = self.loja.obter_cliente_pelo_id(int(args[0]))
         categorias_top = self.loja.categoria_top_encomendas_cliente(int(args[0]))
 
-
+        
         res = f"\nCliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
         res += f"Total Encomendas: {len(encomendas)}\n"
         res += f"Total Produtos: {self.loja.total_produtos_encomendas_cliente(int(args[0]))}\n"
         res += f"Total Preço: {self.loja.total_preco_encomendas_cliente(int(args[0]))}\n"
     
+        #as encomendas vão ter pelo menos uma categoria top
         res += f"Categoria Top: {categorias_top[0]}"
 
+        #caso hajam mais, vão ser listas
         if(len(categorias_top) > 1):
             for ct in categorias_top[1:]:
                 res += f", {ct}"
