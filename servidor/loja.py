@@ -210,51 +210,55 @@ class Loja:
     def remover_produto_carrinho(self, id_cliente, nome):
         nome = normalizar_nome(nome)
         
-        id_p = self.obter_id_produto(nome)
+        id_p = self.obter_id_produto(nome) #obtém do id do produto a remover
 
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         if id_p is not None:
-            quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome)
-            if(quantidade == 0):
-                raise ExcepcaoSupermercadoProdutoNaoEncontrado(nome)
+            quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome) #vai remover o produto do carrinho do cliente
+            if(quantidade == 0): #caso a função retorne 0 é porque não conseguiu remover nada do carrinho 
+                raise ExcepcaoSupermercadoProdutoNaoEncontrado(nome) #lança uma exceção de produto não encontrado no carrinho
             self._produtos[id_p].quantidade += quantidade    
-            return nome
+            return nome 
         else:
-            raise ExcepcaoSupermercadoProdutoNaoExiste(nome)
+            raise ExcepcaoSupermercadoProdutoNaoExiste(nome) #lança uma exceção caso o produto não exista
     
+    #função que lista o carrinho de um determinado cliente
     def lista_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
 
         lista_carrinho = []
 
-        for c in carrinho.keys():
+        for c in carrinho.keys(): 
             id_p = self.obter_id_produto(c)
             produto = self._produtos[id_p] #produto desta entrada do carrinho
             categoria = produto._nome_categoria #categoria
-            #alterar isto para o processador.py
+            #alterar isto para o processador.py -------- dunder
             lista_carrinho.append(f"{id_p} - {c} ({self.obter_id_categoria(categoria)}-{categoria}, {produto.preco} euros, {carrinho[c]} unidades);")
 
         return lista_carrinho
     
+    #função que retorna a quantidade de produtos no carrinho de um cliente
     def obter_quantidade_produtos_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         return self._clientes[id_cliente].quantidade_produtos_carrinho()
     
+    #função que retorna a quantidade total no carrinho de um cliente
     def obter_quantidade_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         return self._clientes[id_cliente].quantidade_carrinho()
     
+    #função que retorna o valor em euros total do carrinho de um cliente
     def obter_valor_total_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
         preco = 0.0
@@ -267,13 +271,14 @@ class Loja:
     #------------------------------
     # Encomendas
     #------------------------------
-    
+
+    #função que faz o checkout do carrinho de um cliente e transforma em uma encomenda    
     def checkout_carrinho_cliente(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         if(self._clientes[id_cliente].quantidade_produtos_carrinho() == 0):
-            raise ExcepcaoSupermercadoCarrinhoVazio(id_cliente)
+            raise ExcepcaoSupermercadoCarrinhoVazio(id_cliente) #lança uma exceção caso o carrinho do cliente esteja vazio
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
         soma = self.obter_valor_total_carrinho(id_cliente) #calcula o preço total do carrinnho
@@ -288,32 +293,37 @@ class Loja:
         self._clientes[id_cliente].esvazia_carrinho() #esvazia o carrinho do cliente    
         self._encomendas[encomenda.obter_id()] = encomenda
 
+    #função que lista todas as encomendas de um cliente
     def lista_encomenda(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente)
+            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
     
-        encomendas_cliente = []
+        encomendas_cliente = [] #lista vazia que vai ser retornada com as encomendas deste cliente
 
         for e in self._encomendas.keys():
-            if self._encomendas[e].id_cliente == id_cliente:
-                encomendas_cliente.append(self._encomendas[e])
+            if self._encomendas[e].id_cliente == id_cliente: 
+                encomendas_cliente.append(self._encomendas[e] )
 
         return encomendas_cliente
     
+    #função que retorna o total de produtos de todas as encomendas de um cliente
     def total_produtos_encomendas_cliente(self, id_cliente):
-        encomendas_clientes = self.lista_encomenda(id_cliente)
+        #não existe verificação do cliente existir uma vez que é feita na função "lista_encomenda"
+        encomendas_clientes = self.lista_encomenda(id_cliente) 
         total_produtos = 0
-        produtos_ja_vistos = []
+        produtos_ja_vistos = [] #lista que guarda os produtos já verificados para não existirem duplicados
 
         for e in encomendas_clientes:
-            for p in e.produtos_da_encomenda():
-                if p.obter_nome_produto() not in produtos_ja_vistos:
+            for p in e.produtos_da_encomenda(): 
+                if p.obter_nome_produto() not in produtos_ja_vistos: #só vai incrementar caso o produto não esteja na lista
                     produtos_ja_vistos.append(p.obter_nome_produto())
                     total_produtos += 1
                     
         return total_produtos
     
+    #função que retorna o preço total das encomendas de um cliente
     def total_preco_encomendas_cliente(self, id_cliente):
+        #não existe verificação do cliente existir uma vez que é feita na função "lista_encomenda"
         encomendas_clientes = self.lista_encomenda(id_cliente)
         preco_total = 0
 
@@ -323,6 +333,7 @@ class Loja:
         
         return preco_total
     
+    #função que retorna a quantidade total de produtos de uma encomenda
     def quantidade_produtos_encomenda(self, id_encomenda):
         quantidade_total = 0
 
@@ -331,27 +342,28 @@ class Loja:
 
         return quantidade_total
 
-
+    #função que retorna as top categorias de produtos das encomendas de um cliente
     def categoria_top_encomendas_cliente(self, id_cliente):
+        #não existe verificação do cliente existir uma vez que é feita na função "lista_encomenda"
         encomendas_clientes = self.lista_encomenda(id_cliente)
-        lista_categorias = {}
+        lista_categorias = {} #este dicionário vai guardar {"categoria" : "numero_produtos", ...}
         
         for e in encomendas_clientes:
             for p in e.produtos_da_encomenda():
+                #caso não esteja ainda na lista de categorias cria uma nova entrada
                 if p.obter_categoria() not in lista_categorias.keys():
                     lista_categorias[p.obter_categoria()] = p.obter_quantidade()
                 else:
                     lista_categorias[p.obter_categoria()] += p.obter_quantidade()
 
-        categorias = []
+        categorias = [] #vai guardar as top categorias
         categorias.append(list(lista_categorias.keys())[0]) #adiciona uma categoria inicial
 
         for l in list(lista_categorias.keys())[1:]:
-            print(str(lista_categorias[l]) + " | " + str(lista_categorias[categorias[0]]))
-            if lista_categorias[l] > lista_categorias[categorias[0]]:
+            if lista_categorias[l] > lista_categorias[categorias[0]]: #caso o valor seja maior que o top atual substitui
                 categorias = [] #limpa a lista
                 categorias.append(l)
-            elif lista_categorias[l] == lista_categorias[categorias[0]]:
+            elif lista_categorias[l] == lista_categorias[categorias[0]]: #caso seja igual, coloca na lista
                 categorias.append(l)
 
         return categorias        

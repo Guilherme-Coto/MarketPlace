@@ -9,28 +9,35 @@ class Cliente:
         self.carrinho = {} #carrinho do cliente
         Cliente._contador_global += 1
 
+    #função que retorna o id do cliente
     def obter_id(self): 
         return self.id
     
+    #função que retorna o nome do cliente
     def obter_nome_cliente(self):
         return self.nome
     
+    #função que retorna o email do cliente
     def obter_email(self):
         return self.email
-    
+
+    #função que adiciona um produto com a quantidade desejada ao carrinho
+    #estes valores já vem verificados da loja    
     def adiciona_produto_carrinho(self, produto, quantidade):
-        #aqui suponho que o produto já vem verificado mas perguntar se é necessário colocar no contrato da função
         if produto in self.carrinho.keys():
             self.carrinho[produto] += quantidade
         else:
             self.carrinho[produto] = quantidade
     
+    #função que remove um produto do carrinho
+    #estes valores já vem verificados da loja 
     def remover_produto_carrinho(self, produto):
         if produto in self.carrinho.keys():
             return self.carrinho.pop(produto)
         else:
             return 0
         
+    #função que retorna o carrinho do cliente
     def obter_carrinho(self):
         return self.carrinho
     

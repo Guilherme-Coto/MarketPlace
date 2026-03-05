@@ -9,14 +9,18 @@ class Encomenda:
         self.total = total
         Encomenda._contador_global += 1
 
+    #função que retorna o id da encomenda
     def obter_id(self):
         return self.id
 
+    #função que retorna a data da encomenda
     def obter_data(self):
         return self.data
 
+    #função que adiciona um produto à encomenda
     def adiciona_produto(self, produto):
         self.produtos.append(produto)
 
+    #função que retorna os produtos da encomenda
     def produtos_da_encomenda(self):
         return self.produtos     
