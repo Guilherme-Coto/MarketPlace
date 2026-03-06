@@ -129,7 +129,7 @@ class Processador:
         else:
             res = f"\nTotal Produtos: {nr_total_produtos}\nTotal Quantidade: {quantidade_total_produtos}\n"
             for p in produtos:
-                res2 = f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);" #para cada produto chama-se os métodos da classe que se deseja
+                res2 = f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco():.2f} euros, {p.obter_quantidade()} unidades);" #para cada produto chama-se os métodos da classe que se deseja
                 res += res2
         return res
 
@@ -185,7 +185,7 @@ class Processador:
         carrinho = self.loja.lista_carrinho(int(args[0]))
         preco_total = self.loja.obter_valor_total_carrinho(int(args[0]))
 
-        res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: {preco_total} euros\n"
+        res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: {preco_total:.2f} euros\n"
 
         for entrada in carrinho:
             res += "\n" + entrada
@@ -224,10 +224,10 @@ class Processador:
             res += f"Data Encomenda: {e.obter_data()}\n"
             res += f"Total Produtos: {len(e.produtos_da_encomenda())}\n"
             res += f"Total Quantidade: {self.loja.quantidade_produtos_encomenda(e.obter_id())}\n"
-            res += f"Total Preço: {e.total} euros\n"
+            res += f"Total Preço: {e.total:.2f} euros\n"
 
             for p in e.produtos_da_encomenda():
-                res += f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco()} euros, {p.obter_quantidade()} unidades);"
+                res += f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco():.2f} euros, {p.obter_quantidade()} unidades);"
 
             if(len(encomendas) > 1 and e.obter_id() != encomendas[-1].obter_id()):
                 res += "\n\n"
