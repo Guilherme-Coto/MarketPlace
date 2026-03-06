@@ -1,3 +1,5 @@
+#Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
+
 import socket
 from shared.socket_utilities import PontoAcesso
 

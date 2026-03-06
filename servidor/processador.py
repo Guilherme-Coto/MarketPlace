@@ -1,3 +1,5 @@
+#Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
+
 from servidor.excepcoes import ExcepcaoComandoInvalido
 from servidor.excepcoes import ExcepcaoComandoDesconhecido
 from servidor.excepcoes import ExcepcaoComandoNumeroArgumentosIncorreto

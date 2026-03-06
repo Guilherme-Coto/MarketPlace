@@ -1,3 +1,5 @@
+#Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
+
 import sys
 from servidor.processador import Processador
 from servidor.rede import TCPSocketServidor
