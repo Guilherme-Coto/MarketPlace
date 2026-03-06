@@ -30,11 +30,11 @@ def main():
     while True:
         comando = input("CLIENTE> Escreva mensagem>")
 
-        cliente.criar_socket_cliente()
-        cliente.enviar_comando(comando)
-
         if comando.strip().upper()== "exit":
             sys.exit(1)
+
+        cliente.criar_socket_cliente()
+        cliente.enviar_comando(comando)
 
         resposta = cliente.recebe_mensagem()
         print(resposta)
