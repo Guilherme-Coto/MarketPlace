@@ -40,13 +40,14 @@ def main():
         print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
         cliente = servidor.adicionar_cliente()
         comando = servidor.recebe_comando(cliente)
+
+        if comando.strip().upper() == 'EXIT':
+            servidor.close_socket()
+            sys.exit(1)
+
         resposta = processador.processar_comando(comando)
         servidor.enviar_resposta(cliente, resposta)
-        if comando.strip().upper() == 'EXIT':
-            sys.exit(1)
         cliente.close()
-        
-    servidor.close_socket()
 
 if __name__ == "__main__":
     main()
