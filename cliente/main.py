@@ -22,11 +22,7 @@ def main():
 
     # TODO: chama funcoes no cliente para contactar o servidor e enviar mensagens
     cliente = TCPSocketCliente(ponto_acesso)
-    print("CLIENTE> Falta implementar:")
-    print("CLIENTE>  - Tratamento de exceções de ligação")
-    print("CLIENTE>  - Envio de comandos ao servidor")
-    print("CLIENTE>  - Receção e processamento de respostas")
-
+    
     while True:
         comando = input("CLIENTE> Escreva mensagem>")
 
