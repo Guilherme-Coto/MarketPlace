@@ -9,7 +9,7 @@ def normalizar_nome(nome):
     nome = nome.strip()
 
     nome = nome.replace('"', '').replace("'", '')
-
+                            
     # substitui múltiplos espaços por 1 só
     nome = re.sub(r'\s+', ' ', nome)
 

@@ -5,14 +5,15 @@ from servidor.processador import Processador
 from servidor.rede import TCPSocketServidor
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
 from shared.socket_utilities import PontoAcesso
+from select import select
 
 def main():
-
     if len(sys.argv) != 2:
         print("SERVIDOR> Uso: python -m servidor.main <porto>")
         sys.exit(1)
 
     processador = Processador()
+   
     try:
         ponto_acesso = PontoAcesso(endereco_ip='localhost', porto = sys.argv[1])  
         print("SERVIDOR> Configuracao do servidor válida. ")
@@ -22,22 +23,29 @@ def main():
         sys.exit(1)
 
     servidor = TCPSocketServidor(ponto_acesso)
-    servidor.criar_socket_escuta_servidor()
-    #TODO: chamar funcoes de rede do servidor ...
-    #TODO: apagar e substituir código abaixo por código de sockets
+    
+    socket_servidor = servidor.criar_socket_escuta_servidor()
+    listen_sockets = [socket_servidor] #socket de escuta
+
     
     while True: 
-        print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
-        cliente = servidor.adicionar_cliente()
-        comando = servidor.recebe_comando(cliente)
+        ready,_,_ = select(listen_sockets, listen_sockets, listen_sockets)
 
-        if comando.strip().upper() == 'EXIT':
-            servidor.close_socket()
-            sys.exit(1)
-
-        resposta = processador.processar_comando(comando)
-        servidor.enviar_resposta(cliente, resposta)
-        cliente.close()
+        for s in ready:
+            if s == socket_servidor:
+                listen_sockets.append(servidor.adicionar_cliente()) #aceita a ligação
+            else:
+                print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
+                comando = servidor.recebe_comando(s) #recebe o pedidoi
+                if comando:
+                    if comando.strip().upper() == 'EXIT':
+                        servidor.close_socket()
+                        #sys.exit(1)
+                    resposta = processador.processar_comando(comando) #processa o pedido
+                    servidor.enviar_resposta(s, resposta) #envia a resposta
+                else:
+                    s.close() #fecha a ligação
+                    listen_sockets.remove(s) #remove da lista de sockets
 
 if __name__ == "__main__":
     main()
