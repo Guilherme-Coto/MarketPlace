@@ -1,6 +1,6 @@
 #Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
 
-import socket
+import socket, struct, pickle #o pickle é para depois
 from shared.socket_utilities import PontoAcesso
 
 
@@ -22,7 +22,11 @@ class TCPSocketCliente:
         return self.sock
 
     def enviar_comando(self, mensagem):
-        self.sock.sendall(mensagem.encode())
+        mensagem_bytes = mensagem.encode()
+        size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
+
+        self.sock.sendall(size_bytes) #envia o tamanho da mensagem
+        self.sock.sendall(mensagem_bytes) #envia a mensagem toda
 
     def recebe_mensagem(self):
         mensagem = self.sock.recv(1024)
@@ -31,4 +35,3 @@ class TCPSocketCliente:
     def close_socket(self):
         self.sock.close()
 
-    # TODO: A completar

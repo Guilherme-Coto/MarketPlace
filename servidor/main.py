@@ -31,21 +31,24 @@ def main():
     while True: 
         ready,_,_ = select(listen_sockets, listen_sockets, listen_sockets)
 
-        for s in ready:
-            if s == socket_servidor:
+        for fd in ready:
+            if fd == socket_servidor:
                 listen_sockets.append(servidor.adicionar_cliente()) #aceita a ligação
+            elif fd == sys.stdin:
+                break
             else:
                 print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
-                comando = servidor.recebe_comando(s) #recebe o pedidoi
+                comando = servidor.recebe_comando(fd) #recebe o pedidoi
                 if comando:
                     if comando.strip().upper() == 'EXIT':
                         servidor.close_socket()
                         #sys.exit(1)
+                    
                     resposta = processador.processar_comando(comando) #processa o pedido
-                    servidor.enviar_resposta(s, resposta) #envia a resposta
+                    servidor.enviar_resposta(fd, resposta) #envia a resposta
                 else:
-                    s.close() #fecha a ligação
-                    listen_sockets.remove(s) #remove da lista de sockets
+                    fd.close() #fecha a ligação
+                    listen_sockets.remove(fd) #remove da lista de sockets
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,7 @@
 #Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
 
 import socket
+import struct
 from shared.socket_utilities import PontoAcesso
 from servidor.processador import Processador
 
@@ -35,7 +36,14 @@ class TCPSocketServidor:
         return conn_sock
 
     def recebe_comando(self, cliente):
-        mensagem_bytes = cliente.recv(1024)
+        mensagem_tamanho = cliente.recv(4) #recebe um inteiro com o tamanho a ler
+
+        if not mensagem_tamanho or len(mensagem_tamanho) < 4:
+            return None
+        
+        tamanho = struct.unpack('i', mensagem_tamanho)[0] #dá unpack
+        mensagem_bytes = self.receive_all(cliente, tamanho) #vai ler a mensagem toda
+        
         print("Recebi \'" + mensagem_bytes.decode() + "\'")
         return mensagem_bytes.decode()
 
@@ -45,4 +53,12 @@ class TCPSocketServidor:
     def close_socket(self):
         self.sock.close()
 
-    # TODO: A completar
+    #Função responsável por receber os dados todos
+    def receive_all(self, cliente, tamanho):
+        mensagem_bytes = b''
+
+        #percorre enquanto o tamanho da mensagem for menor que o esperado
+        while len(mensagem_bytes) < tamanho:        
+            mensagem_bytes += cliente.recv(tamanho - len(mensagem_bytes))
+
+        return mensagem_bytes
