@@ -29,9 +29,21 @@ class TCPSocketCliente:
         self.sock.sendall(mensagem_bytes) #envia a mensagem toda
 
     def recebe_mensagem(self):
-        mensagem = self.sock.recv(1024)
-        return mensagem.decode('utf-8')
+        mensagem_tamanho = self.sock.recv(4) #recebe um inteiro com o tamanho a le
+        tamanho = struct.unpack('i', mensagem_tamanho)[0] #dá unpack
+
+        mensagem_bytes = self.receive_all(tamanho)
+        return mensagem_bytes.decode('utf-8')
 
     def close_socket(self):
         self.sock.close()
 
+    #Função responsável por receber os dados todos
+    def receive_all(self, tamanho):
+        mensagem_bytes = b''
+
+        #percorre enquanto o tamanho da mensagem for menor que o esperado
+        while len(mensagem_bytes) < tamanho:        
+            mensagem_bytes += self.sock.recv(tamanho - len(mensagem_bytes))
+
+        return mensagem_bytes

@@ -38,6 +38,7 @@ class TCPSocketServidor:
     def recebe_comando(self, cliente):
         mensagem_tamanho = cliente.recv(4) #recebe um inteiro com o tamanho a ler
 
+        #garante que recebe uma mensagem com inteiro
         if not mensagem_tamanho or len(mensagem_tamanho) < 4:
             return None
         
@@ -48,7 +49,11 @@ class TCPSocketServidor:
         return mensagem_bytes.decode()
 
     def enviar_resposta(self, cliente, mensagem):
-        cliente.sendall(mensagem.encode('utf-8'))
+        mensagem_bytes = mensagem.encode()
+        size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
+
+        cliente.sendall(size_bytes)
+        cliente.sendall(mensagem.encode())
 
     def close_socket(self):
         self.sock.close()
