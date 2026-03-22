@@ -4,7 +4,8 @@ from sys import argv
 import sys
 from  shared.socket_utilities import PontoAcesso
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
-from cliente.rede import TCPSocketCliente
+#from cliente.rede import TCPSocketCliente
+from cliente.stub import Stub
 
 def main():
     if len(argv) != 2:
@@ -21,7 +22,7 @@ def main():
         sys.exit(1) 
 
     # TODO: chama funcoes no cliente para contactar o servidor e enviar mensagens
-    cliente = TCPSocketCliente(ponto_acesso)
+    #cliente = TCPSocketCliente(ponto_acesso)
     
     while True:
         comando = input("CLIENTE> Escreva mensagem>")
@@ -29,13 +30,11 @@ def main():
         if comando.strip().upper()== "exit":
             sys.exit(1)
 
-        cliente.criar_socket_cliente()
-        cliente.enviar_comando(comando)
+        stub = Stub(ponto_acesso)
 
-        resposta = cliente.recebe_mensagem()
-        print(resposta)
+        resposta = stub.processa(comando)
 
-        cliente.close_socket()
+        stub.close()
 
 
 if __name__ == "__main__":
