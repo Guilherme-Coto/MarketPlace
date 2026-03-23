@@ -27,7 +27,7 @@ class Skeleton:
 
     def envia(self, cliente, msg_str): 
         mensagem_bytes = msg_str.encode()
-        print("Estou a enviar", msg_str)
+        #print("Estou a enviar", msg_str) ---> é oq mostar no servidor o print que o cliente vai receber
         #bytes = msg_str.encode()
         self.rede.enviar_resposta(cliente, mensagem_bytes)
 

@@ -11,7 +11,6 @@ class Stub:
     def processa(self, msg_str):
         self.envia(msg_str)
         resposta_str = self.recebe()
-        print ('Recebi: %s' % resposta_str)
         return resposta_str
 
     def envia(self, msg_str): 

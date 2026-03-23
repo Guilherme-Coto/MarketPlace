@@ -24,17 +24,19 @@ def main():
     # TODO: chama funcoes no cliente para contactar o servidor e enviar mensagens
     #cliente = TCPSocketCliente(ponto_acesso)
     
+    stub = Stub(ponto_acesso)
     while True:
         comando = input("CLIENTE> Escreva mensagem>")
 
         if comando.strip().upper()== "exit":
             sys.exit(1)
-
-        stub = Stub(ponto_acesso)
-
-        resposta = stub.processa(comando)
-
-        stub.close()
+        try:
+            resposta = stub.processa(comando)
+            print('Recebi: %s' % resposta )
+        except ExcepcaoConfiguracaoInvalida as e:
+            print("CLIENTE>", e)
+    
+    stub.close()
 
 
 if __name__ == "__main__":
