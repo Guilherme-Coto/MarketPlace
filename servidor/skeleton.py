@@ -22,9 +22,7 @@ class Skeleton:
             return False
 
         #comando = msg_bytes.decode()
-        for p, valor in self.op_codes.HANDLERS_PEDIDOS.items():
-            if valor == msg_bytes[0]:
-                pedido = p
+        pedido = self.op_codes.getComandoPorCodigo(msg_bytes[0])
 
         comando = str(pedido)
 

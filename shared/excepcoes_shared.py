@@ -6,7 +6,7 @@ class OpCodes:
 
     def __init__(self):
         #Lista de Handlers de pedidos (são usados pelo cliente)
-        self.HANDLERS_PEDIDOS = {
+        self.HANDLERS = {
             "CRIA_CATEGORIA": self.CRIA_CATEGORIA,
             "LISTA_CATEGORIAS": self.LISTA_CATEGORIAS,
             "REMOVE_CATEGORIA": self.REMOVE_CATEGORIA,
@@ -22,7 +22,45 @@ class OpCodes:
             "CHECKOUT_CARRINHO": self.CHECKOUT_CARRINHO,
             "LISTA_ENCOMENDAS": self.LISTA_ENCOMENDAS,
             #"EXIT": self._cmd_sai_aplicacao
-            #TODO: restantes comandos
+            
+            #Códigos de Ok
+            "OK_CRIA_CATEGORIA" : self.OK_CRIA_CATEGORIA,
+            "OK_LISTA_CATEGORIAS" : self.OK_LISTA_CATEGORIAS,
+            "OK_REMOVE_CATEGORIA" : self.OK_REMOVE_CATEGORIA,
+            "OK_CRIA_PRODUTO" : self.OK_CRIA_PRODUTO,
+            "OK_LISTA_PRODUTOS" : self.OK_LISTA_PRODUTOS,
+            "OK_AUMENTA_STOCK" : self.OK_AUMENTA_STOCK,
+            "OK_ATUALIZA_PRECO" : self.OK_ATUALIZA_PRECO,
+            "OK_CRIA_CLIENTE" : self.OK_CRIA_CLIENTE,
+            "OK_LISTA_CLIENTES" : self.OK_LISTA_CLIENTES,
+            "OK_ADICIONA_CARRINHO" : self.OK_ADICIONA_CARRINHO,
+            "OK_REMOVE_CARRINHO" : self.OK_REMOVE_CARRINHO,
+            "OK_LISTA_CARRINHO" : self.OK_LISTA_CARRINHO,
+            "OK_CHECKOUT" : self.OK_CHECKOUT,
+            "OK_LISTA_ENCOMENDAS" : self.OK_LISTA_ENCOMENDAS,
+
+            #Códigos de Erro de negócio
+            "CATEGORIA_JA_EXISTE" : self.CATEGORIA_JA_EXISTE,
+            "CATEGORIA_NAO_EXISTE" : self.CATEGORIA_NAO_EXISTE,
+            "CATEGORIA_COM_PRODUTOS" : self.CATEGORIA_COM_PRODUTOS,
+            "PRODUTO_JA_EXISTE" : self.PRODUTO_JA_EXISTE,
+            "CATEGORIA_NAO_EXISTE_PRODUTO" : self.CATEGORIA_NAO_EXISTE_PRODUTO,
+            "PRECO_INVALIDO" : self.PRECO_INVALIDO,
+            "QUANTIDADE_INVALIDA" : self.QUANTIDADE_INVALIDA,
+            "NOME_PRODUTO_INVALIDO" : self.NOME_PRODUTO_INVALIDO,
+            "PRODUTO_NAO_EXISTE" : self.PRODUTO_NAO_EXISTE,
+            "INCREMENTO_INVALIDO" : self.INCREMENTO_INVALIDO,
+            "PRODUTO_NAO_EXISTE_PRECO" : self.PRODUTO_NAO_EXISTE_PRECO,
+            "QUANTIDADE_INVALIDA_CARRINHO": self.QUANTIDADE_INVALIDA_CARRINHO,
+            "STOCK_INSUFICIENTE": self.STOCK_INSUFICIENTE,
+            "CLIENTE_NAO_EXISTE_REMOVE": self.CLIENTE_NAO_EXISTE_REMOVE,
+            "PRODUTO_NAO_EXISTE_REMOVE": self.PRODUTO_NAO_EXISTE_REMOVE,
+            "PRODUTO_NAO_NO_CARRINHO": self.PRODUTO_NAO_NO_CARRINHO,
+            "CLIENTE_NAO_EXISTE_LISTA": self.CLIENTE_NAO_EXISTE_LISTA,
+            "CLIENTE_NAO_EXISTE_CHECKOUT": self.CLIENTE_NAO_EXISTE_CHECKOUT,
+            "CARRINHO_VAZIO": self.CARRINHO_VAZIO,
+            "FALHA_ENCOMENDA": self.FALHA_ENCOMENDA,
+            "CLIENTE_NAO_EXISTE_ENCOMENDAS": self.CLIENTE_NAO_EXISTE_ENCOMENDAS
         }
 
     # -------------------------
@@ -123,7 +161,18 @@ class OpCodes:
     FALHA_ENCOMENDA = 31312
 
     CLIENTE_NAO_EXISTE_ENCOMENDAS = 31410
+    
+    #-------------------------------------
+    # Funções auxiliares
+    #-------------------------------------
 
+    def getComandoPorCodigo(self, codigo):
+        for p, c in self.HANDLERS.items():
+            if c == codigo:
+                return p
+            
+    def getCodigoPorComando(self, comando):
+        return self.HANDLERS[comando]
 
 #--------------------------------------------------
 #--------------------------------------------------

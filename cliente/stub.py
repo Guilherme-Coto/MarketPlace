@@ -1,5 +1,4 @@
 from cliente.rede import TCPSocketCliente
-from  shared.socket_utilities import PontoAcesso
 from shared.excepcoes_shared import OpCodes
 
 import struct, pickle #verificar se o pickle vem do stub ou rede
@@ -18,15 +17,15 @@ class Stub:
 
     def envia(self, msg_str): 
         partes_mensagem = msg_str.split()
+
         print(partes_mensagem)
-        codigo = self.op_codes.HANDLERS_PEDIDOS[partes_mensagem[0]]
+        codigo = self.op_codes.getCodigoPorComando(partes_mensagem[0])
         #a estrutura da mensagem é:
         # [codigo pedido,[argumentos], id_perfil, id_utilizador]
         mensagem = [codigo, partes_mensagem[1:], 1, 1] 
         mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
         size_bytes = struct.pack('i',len(mensagem_bytes))
 
-        
         self.rede.enviar_comando(size_bytes, mensagem_bytes)
 
     def recebe(self): 
