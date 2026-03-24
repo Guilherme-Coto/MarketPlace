@@ -84,7 +84,7 @@ class Processador:
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
         categoria = self.loja.criar_categoria(nome_categoria)
-        return f"Categoria {categoria.obter_nome()} criada com sucesso."
+        return [20100, [categoria.obter_nome()]]
 
     def _cmd_lista_categoria(self, args):
         self._validar_n_args(args, 0)
@@ -244,6 +244,6 @@ class Processador:
             handler = self._obter_handler(nome_comando)
         
             resultado = handler(args)
-            return f"OK; {resultado}"
+            return resultado
         except (ExcepcaoSupermercado, ExcepcaoComandoInvalido) as e:
             return f"NOK; {e}"

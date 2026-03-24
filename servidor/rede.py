@@ -50,10 +50,7 @@ class TCPSocketServidor:
 
         return mensagem_bytes
 
-    def enviar_resposta(self, cliente, mensagem):
-        #mensagem_bytes = mensagem.encode()
-        size_bytes = struct.pack('i',len(mensagem)) #faz a compressão para bytes
-
+    def enviar_resposta(self, cliente, size_bytes, mensagem):
         cliente.sendall(size_bytes)
         cliente.sendall(mensagem)
 

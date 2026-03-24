@@ -34,16 +34,16 @@ def main():
 
         for fd in ready:
             if fd == socket_servidor:
-                #listen_sockets.append(servidor.adicionar_cliente()) #aceita a ligação
-                listen_sockets.append(skeleton.accept())
+                listen_sockets.append(skeleton.accept()) #aceita a ligação
             elif fd == sys.stdin:
                 break
             else:
                 print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
-                comando = skeleton.processa(fd) #recebe o pedidoi
+                comando = skeleton.processa(fd) #recebe o pedido e processa-o
                 if not comando:
                     fd.close()
                     listen_sockets.remove(fd)
+
                 #comando = servidor.recebe_comando(fd) #recebe o pedidoi
                 #if comando:
                 #    if comando.strip().upper() == 'EXIT':

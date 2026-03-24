@@ -20,6 +20,7 @@ class Stub:
 
         print(partes_mensagem)
         codigo = self.op_codes.getCodigoPorComando(partes_mensagem[0])
+        
         #a estrutura da mensagem é:
         # [codigo pedido,[argumentos], id_perfil, id_utilizador]
         mensagem = [codigo, partes_mensagem[1:], 1, 1] 
@@ -29,9 +30,9 @@ class Stub:
         self.rede.enviar_comando(size_bytes, mensagem_bytes)
 
     def recebe(self): 
-        bytes = self.rede.recebe_mensagem()
-        resposta_str = bytes.decode()
-        return resposta_str
+        msg_bytes = self.rede.recebe_mensagem()
+        resposta = pickle.loads(msg_bytes)
+        return resposta
 
     def close(self): 
         self.rede.close_socket()

@@ -6,6 +6,7 @@ from  shared.socket_utilities import PontoAcesso
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
 #from cliente.rede import TCPSocketCliente
 from cliente.stub import Stub
+from cliente.interpretador import Interpretador
 
 def main():
     if len(argv) != 2:
@@ -25,6 +26,8 @@ def main():
     #cliente = TCPSocketCliente(ponto_acesso)
     
     stub = Stub(ponto_acesso)
+    intrepertador = Interpretador()
+
     while True:
         comando = input("CLIENTE> Escreva mensagem>")
 
@@ -32,7 +35,8 @@ def main():
             sys.exit(1)
         try:
             resposta = stub.processa(comando)
-            print('Recebi: %s' % resposta )
+            output = intrepertador.recebe_resposta(resposta)
+            print('ClIENTE>: %s' % output )
         except ExcepcaoConfiguracaoInvalida as e:
             print("CLIENTE>", e)
     

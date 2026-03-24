@@ -37,12 +37,12 @@ class Skeleton:
 
         return True
 
-    def envia(self, cliente, msg_str): 
-        mensagem_bytes = msg_str.encode()
-                
-        #print("Estou a enviar", msg_str) ---> é oq mostar no servidor o print que o cliente vai receber
-        #bytes = msg_str.encode()
-        self.rede.enviar_resposta(cliente, mensagem_bytes)
+    def envia(self, cliente, resposta): 
+        mensagem_bytes = pickle.dumps(resposta,protocol=pickle.HIGHEST_PROTOCOL)
+        size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
+        
+        
+        self.rede.enviar_resposta(cliente,size_bytes,mensagem_bytes)
 
     def close(self): 
         self.rede.close_socket()
