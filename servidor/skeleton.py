@@ -17,26 +17,29 @@ class Skeleton:
         return self.rede.adicionar_cliente()
 
     def processa(self, cliente): 
-        msg_bytes = self.rede.recebe_comando(cliente)
+        msg_bytes = self.rede.recebe_comando(cliente) #recebe a mensagem em bytes
+        
+        #Senão tiver recebido nada
         if not msg_bytes:
             return False
 
-        #comando = msg_bytes.decode()
-        pedido = self.op_codes.getComandoPorCodigo(msg_bytes[0])
+        mensagem = pickle.loads(msg_bytes) #descompacta a mensagem
+        print("Recebi \'" + str(mensagem) + "\'")
+
+        pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
 
         comando = str(pedido)
-
-        for arg in msg_bytes[1]:
+        for arg in mensagem[1]: #vai percorrer a lista de argumentos
             comando += f" {arg}"    
 
-        print(comando)
         resposta = self.processador.processar_comando(comando)
-        print(resposta)
         self.envia(cliente, resposta)
+
         return True
 
     def envia(self, cliente, msg_str): 
         mensagem_bytes = msg_str.encode()
+                
         #print("Estou a enviar", msg_str) ---> é oq mostar no servidor o print que o cliente vai receber
         #bytes = msg_str.encode()
         self.rede.enviar_resposta(cliente, mensagem_bytes)

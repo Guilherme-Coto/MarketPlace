@@ -21,9 +21,6 @@ class TCPSocketCliente:
         self.sock.connect((self.ponto_acesso.endereco_ip, int(self.ponto_acesso.porto)))
 
     def enviar_comando(self, size_bytes, msg_bytes):
-        #mensagem_bytes = mensagem.encode()
-        #size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
-
         self.sock.sendall(size_bytes) #envia o tamanho da mensagem
         self.sock.sendall(msg_bytes) #envia a mensagem toda
 

@@ -47,11 +47,8 @@ class TCPSocketServidor:
         
         tamanho = struct.unpack('i', mensagem_tamanho)[0] #dá unpack
         mensagem_bytes = self.receive_all(cliente, tamanho) #vai ler a mensagem toda
-        
-        mensagem = pickle.loads(mensagem_bytes)
-        print("Recebi \'" + str(mensagem) + "\'")
 
-        return mensagem
+        return mensagem_bytes
 
     def enviar_resposta(self, cliente, mensagem):
         #mensagem_bytes = mensagem.encode()
