@@ -110,7 +110,7 @@ class Processador:
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
         categoria_remover = self.loja.remover_categoria(nome_categoria) #obtem dados da Loja (Lógica de Negócio)
-        return f"Categoria {categoria_remover} removida com sucesso."
+        return [20300, [categoria_remover]] #
 
     def _cmd_cria_produto(self, args):
         self._validar_n_args(args, 4)
