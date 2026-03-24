@@ -31,7 +31,7 @@ class Skeleton:
         comando = str(pedido)
         for arg in mensagem[1]: #vai percorrer a lista de argumentos
             comando += f" {arg}"    
-
+    
         resposta = self.processador.processar_comando(comando)
         self.envia(cliente, resposta)
 

@@ -109,15 +109,16 @@ class Processador:
     def _cmd_remove_categoria(self,args):
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
+        print(args)
         categoria_remover = self.loja.remover_categoria(nome_categoria) #obtem dados da Loja (Lógica de Negócio)
-        return [20300, [categoria_remover]] #
+        return [20300, [categoria_remover]] #verificar depois
 
     def _cmd_cria_produto(self, args):
         self._validar_n_args(args, 4)
         nome_produto, nome_categoria, preco, quantidade = args[0], args[1], float(args[2]), int(args[3])
         cria_produto = self.loja.criar_produto(nome_produto, nome_categoria, preco, quantidade) #obtem dados da Loja (Lógica de Negócio)
-        return f"Produto {cria_produto} criado com sucesso."
-
+        return [20400, [cria_produto]]
+    
     def _cmd_lista_produtos(self, args):
         self._validar_n_args(args, 0)
         produtos, quantidade_total_produtos = self.loja.listar_produtos() #obtem dados da Loja (Lógica de Negócio)
@@ -137,7 +138,6 @@ class Processador:
         self._validar_n_args(args, 2)
         nome_produto , delta_quantidade= args[0], int(args[1])
         produto = self.loja.aumentar_stock(nome_produto, delta_quantidade) #obtem dados da Loja (Lógica de Negócio)
-        return f"Stock do produto {produto} aumentado em {delta_quantidade} unidades com sucesso."
 
     def _cmd_atualiza_preco(self, args):
         self._validar_n_args(args, 2)

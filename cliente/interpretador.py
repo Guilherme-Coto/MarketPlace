@@ -8,18 +8,65 @@ class Interpretador:
     def __init__(self):
         self.HANDLERS = {
             20100 : self._resposta_cria_categoria,
-            20200 : self._resposta_lista_categoria
+            20200 : self._resposta_lista_categoria,
+            20300 : self._resposta_remove_categoria,
+            20400 : self._resposta_cria_produto,
+            20500 : self._resposta_lista_produtos,
+            20600 : self._resposta_aumenta_stock_produto, #aqui falta um argumento
+            20700 : self._resposta_atualiza_preco_produto, #aqui falta um argumento
+            20800 : self._resposta_cria_cliente,
+            20900 : self._resposta_lista_clientes,
+            21000 : self._resposta_adiciona_produto_carrinho,
+            21100 : self._resposta_remove_produto_carrinho,
+            21200 : self._resposta_lista_carrinho, 
+            21300 : self._resposta_checkout_carrinho, #aqui devolve com argumento mas nao usa
+            21400 : self._resposta_lista_encomendas    
         }
 
     def _resposta_cria_categoria(self,resposta):
         return f"Categoria {resposta[0]} criada com sucesso."
 
     def _resposta_lista_categoria(self, resposta):
-        return f"Categoria {resposta[0]} removida com sucesso."
+        pass
 
     def _resposta_remove_categoria(self, resposta):
+        return f"Categoria {resposta[0]} removida com sucesso."
+            
+    def _resposta_cria_produto(self, resposta):
+        return f"Produto {resposta[0]} criado com sucesso."
+
+    def _resposta_lista_produtos(self, resposta):
+        pass
+
+    def _resposta_aumenta_stock_produto(self, resposta): 
+        pass
+
+    def _resposta_atualiza_preco_produto(self, resposta):
+        pass
+        #return f"Stock do produto {produto} aumentado em {delta_quantidade} unidades com sucesso."
+
+    def _resposta_cria_cliente(self, resposta):
+        pass
+
+    def _resposta_lista_clientes(self, resposta):
+        pass
+
+    def _resposta_adiciona_produto_carrinho(self, resposta):
+        pass
+
+    def _resposta_remove_produto_carrinho(self, resposta):
+        pass
+
+    def _resposta_lista_carrinho(self, resposta):
+        pass
+
+    def _resposta_checkout_carrinho(self, resposta):
+        return f"Checkout de carrinho de compras efetuado com sucesso. Encomenda criada com sucesso a partir do carrinho."
+
+    def _resposta_lista_encomendas(self, resposta):
         pass
     
+
     def recebe_resposta(self, resposta):        
         try:
             output = self.HANDLERS[resposta[0]](resposta[1]) #vai chamar a função que processa o output
@@ -28,4 +75,3 @@ class Interpretador:
             print("Erro (modo de erro temporário)")
             
         return None
-    
