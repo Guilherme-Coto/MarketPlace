@@ -1,7 +1,7 @@
 #Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
 
 import socket
-import struct
+import struct, pickle
 from shared.socket_utilities import PontoAcesso
 from servidor.processador import Processador
 
@@ -48,8 +48,10 @@ class TCPSocketServidor:
         tamanho = struct.unpack('i', mensagem_tamanho)[0] #dá unpack
         mensagem_bytes = self.receive_all(cliente, tamanho) #vai ler a mensagem toda
         
-        print("Recebi \'" + mensagem_bytes.decode() + "\'")
-        return mensagem_bytes
+        mensagem = pickle.loads(mensagem_bytes)
+        print("Recebi \'" + str(mensagem) + "\'")
+
+        return mensagem
 
     def enviar_resposta(self, cliente, mensagem):
         #mensagem_bytes = mensagem.encode()

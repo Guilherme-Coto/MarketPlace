@@ -1,5 +1,6 @@
 from servidor.rede import TCPSocketServidor
 from servidor.processador import Processador
+from shared.excepcoes_shared import OpCodes
 import struct, pickle
 
 class Skeleton: 
@@ -7,6 +8,7 @@ class Skeleton:
     def __init__(self, ponto_acesso, processador):
         self.rede = TCPSocketServidor(ponto_acesso)
         self.processador = processador
+        self.op_codes = OpCodes()
 
     def sock_server(self):
         return self.rede.sock
@@ -19,7 +21,17 @@ class Skeleton:
         if not msg_bytes:
             return False
 
-        comando = msg_bytes.decode()
+        #comando = msg_bytes.decode()
+        for p, valor in self.op_codes.HANDLERS_PEDIDOS.items():
+            if valor == msg_bytes[0]:
+                pedido = p
+
+        comando = str(pedido)
+
+        for arg in msg_bytes[1]:
+            comando += f" {arg}"    
+
+        print(comando)
         resposta = self.processador.processar_comando(comando)
         print(resposta)
         self.envia(cliente, resposta)

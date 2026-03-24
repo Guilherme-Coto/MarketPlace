@@ -3,6 +3,28 @@
 # ---------------------------------------------
 
 class OpCodes:
+
+    def __init__(self):
+        #Lista de Handlers de pedidos (são usados pelo cliente)
+        self.HANDLERS_PEDIDOS = {
+            "CRIA_CATEGORIA": self.CRIA_CATEGORIA,
+            "LISTA_CATEGORIAS": self.LISTA_CATEGORIAS,
+            "REMOVE_CATEGORIA": self.REMOVE_CATEGORIA,
+            "CRIA_PRODUTO": self.CRIA_PRODUTO,
+            "LISTA_PRODUTOS": self.LISTA_PRODUTOS,
+            "AUMENTA_STOCK_PRODUTO": self.AUMENTA_STOCK,
+            "ATUALIZA_PRECO_PRODUTO": self.ATUALIZA_PRECO,
+            "CRIA_CLIENTE": self.CRIA_CLIENTE,
+            "LISTA_CLIENTES": self.LISTA_CLIENTES,
+            "ADICIONA_PRODUTO_CARRINHO": self.ADICIONA_PRODUTO_CARRINHO,
+            "REMOVE_PRODUTO_CARRINHO": self.REMOVE_PRODUTO_CARRINHO,
+            "LISTA_CARRINHO": self.LISTA_CARRINHO,
+            "CHECKOUT_CARRINHO": self.CHECKOUT_CARRINHO,
+            "LISTA_ENCOMENDAS": self.LISTA_ENCOMENDAS,
+            #"EXIT": self._cmd_sai_aplicacao
+            #TODO: restantes comandos
+        }
+
     # -------------------------
     # PEDIDOS (1xxxx)
     # -------------------------
