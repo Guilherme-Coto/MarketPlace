@@ -1,6 +1,7 @@
 from servidor.rede import TCPSocketServidor
 from servidor.processador import Processador
 from shared.excepcoes_shared import OpCodes
+from servidor.loja import Loja
 import struct, pickle
 
 class Skeleton: 
@@ -9,6 +10,7 @@ class Skeleton:
         self.rede = TCPSocketServidor(ponto_acesso)
         self.processador = processador
         self.op_codes = OpCodes()
+        self.loja = Loja()
 
     def sock_server(self):
         return self.rede.sock
@@ -32,7 +34,7 @@ class Skeleton:
         for arg in mensagem[1]: #vai percorrer a lista de argumentos
             comando += f" {arg}"    
     
-        resposta = self.processador.processar_comando(comando)
+        resposta = self.processador.processar_comando(comando, self)
         self.envia(cliente, resposta)
 
         return True
@@ -49,3 +51,9 @@ class Skeleton:
 
     def closeall(self): 
         self.rede.closeall()
+
+    def get_loja(self):
+        return self.loja
+
+    def reset(self):
+        Loja.reset()

@@ -94,11 +94,17 @@ class Interpretador:
     def _resposta_lista_encomendas(self, resposta):
         pass
     
+    def _resposta_erro_generico(self, resposta):
+        return resposta[0]
+    
 
     def recebe_resposta(self, resposta):        
         try:
-            output = self.HANDLERS[resposta[0]](resposta[1:]) #vai chamar a função que processa o output
-            return output
+            if 30000 <= resposta[0] < 40000:
+                return self._resposta_erro_generico(resposta[1])
+            else:
+                output = self.HANDLERS[resposta[0]](resposta[1:]) #vai chamar a função que processa o output
+                return output
         except:
             print("Erro (modo de erro temporário)")
             

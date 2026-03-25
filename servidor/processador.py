@@ -7,6 +7,8 @@ from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.excepcoes import ExcepcaoComandoNaoInterpretavel
 from servidor.excepcoes import ExcepcaoComandoVazio
 import shlex
+from shared.excepcoes_shared import *
+from shared.excepcoes_shared import ExcepcaoNegocio
 from servidor.loja import Loja
 
 class Processador:
@@ -24,11 +26,8 @@ class Processador:
       "NOK; <mensagem>"
     """
 
-    def reset(self): 
-        Loja.reset()
 
     def __init__(self):
-        self.loja = Loja()
         
         self.HANDLERS = {
             "CRIA_CATEGORIA": self._cmd_cria_categoria,
@@ -55,7 +54,7 @@ class Processador:
         try:
             partes = shlex.split(comando)
         except ValueError as e:
-            raise ExcepcaoComandoNaoInterpretavel(comando)
+            raise ComandoMalFormado(comando)
         
         if len(partes) == 1:
             nome_comando = partes[0].upper()
@@ -66,73 +65,74 @@ class Processador:
             argumentos = partes[1:]
             return nome_comando, argumentos
         else: 
-            raise ExcepcaoComandoVazio()
+            raise ComandoVazio()
     
 
     def _validar_n_args(self, args, n):
         if len(args) != n:
-            raise ExcepcaoComandoNumeroArgumentosIncorreto(n, len(args))
+            raise NumeroArgumentosInvalido(n, len(args))
 
     def _obter_handler(self, nome):
         try:
             comando = self.HANDLERS[nome] 
         except KeyError:
-            raise ExcepcaoComandoDesconhecido(nome)
+            raise ComandoDesconhecido(nome)
         return comando
 
-    def _cmd_cria_categoria(self, args):
+    def _cmd_cria_categoria(self, args, loja):
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
-        categoria = self.loja.criar_categoria(nome_categoria)
+        categoria = loja.criar_categoria(nome_categoria)
         return [20100, [categoria.obter_nome()]]
 
-    def _cmd_lista_categoria(self, args):
+    def _cmd_lista_categoria(self, args, loja):
         self._validar_n_args(args, 0)
 
-        categorias = self.loja.listar_categorias() #obtem dados da Loja (Lógica de Negócio)
+        categorias = loja.listar_categorias() #obtem dados da Loja (Lógica de Negócio)
 
         return [20200, [categorias]]
 
 
-    def _cmd_remove_categoria(self,args):
+    def _cmd_remove_categoria(self,args, loja):
         self._validar_n_args(args, 1)
         nome_categoria = args[0]
         print(args)
-        categoria_remover = self.loja.remover_categoria(nome_categoria) #obtem dados da Loja (Lógica de Negócio)
+        categoria_remover = loja.remover_categoria(nome_categoria) #obtem dados da Loja (Lógica de Negócio)
         return [20300, [categoria_remover]] #verificar depois
 
-    def _cmd_cria_produto(self, args):
+    def _cmd_cria_produto(self, args, loja):
         self._validar_n_args(args, 4)
         nome_produto, nome_categoria, preco, quantidade = args[0], args[1], float(args[2]), int(args[3])
-        cria_produto = self.loja.criar_produto(nome_produto, nome_categoria, preco, quantidade) #obtem dados da Loja (Lógica de Negócio)
+        cria_produto = loja.criar_produto(nome_produto, nome_categoria, preco, quantidade) #obtem dados da Loja (Lógica de Negócio)
         return [20400, [cria_produto]]
     
-    def _cmd_lista_produtos(self, args):
+    def _cmd_lista_produtos(self, args, loja):
         self._validar_n_args(args, 0)
-        produtos, quantidade_total_produtos = self.loja.listar_produtos() #obtem dados da Loja (Lógica de Negócio)
+        produtos, quantidade_total_produtos = loja.listar_produtos() #obtem dados da Loja (Lógica de Negócio)
 
         return [20500, [produtos], quantidade_total_produtos] 
         
-    def _cmd_aumenta_stock(self, args):
+        def _cmd_aumenta_stock(self, args, loja):
         self._validar_n_args(args, 2)
         nome_produto , delta_quantidade= args[0], int(args[1])
-        produto = self.loja.aumentar_stock(nome_produto, delta_quantidade) #obtem dados da Loja (Lógica de Negócio)
+        produto = loja.aumentar_stock(nome_produto, delta_quantidade) #obtem dados da Loja (Lógica de Negócio)
+        return f"Stock do produto {produto} aumentado em {delta_quantidade} unidades com sucesso."
 
-    def _cmd_atualiza_preco(self, args):
+    def _cmd_atualiza_preco(self, args, loja):
         self._validar_n_args(args, 2)
         nome_produto, novo_preco= args[0], float(args[1])
-        produto = self.loja.atualizar_preco(nome_produto, novo_preco) #obtem dados da Loja (Lógica de Negócio)
+        produto = loja.atualizar_preco(nome_produto, novo_preco) #obtem dados da Loja (Lógica de Negócio)
         return f"O preco do produto {produto} foi atualizado para {novo_preco} com sucesso."
 
-    def _cmd_cria_cliente(self, args):
+    def _cmd_cria_cliente(self, args, loja):
         self._validar_n_args(args, 3)
-        cliente = self.loja.criar_cliente(args[0], args[1], args[2]) #cria um cliente na loja
+        cliente = loja.criar_cliente(args[0], args[1], args[2]) #cria um cliente na loja
         return f"Cliente criado com sucesso com identificador único {cliente.obter_id()}"
 
-    def _cmd_lista_clientes(self, args):
+    def _cmd_lista_clientes(self, args, loja):
         self._validar_n_args(args, 0)
 
-        clientes = self.loja.listar_clientes()
+        clientes = loja.listar_clientes()
 
         nr_clientes = len(clientes)
         if nr_clientes == 0:
@@ -143,26 +143,26 @@ class Processador:
                 res += f"\n{c.obter_id()} - {c.obter_nome_cliente()} ({c.obter_email()});"
         return res
 
-    def _cmd_adiciona_produto_carrinho(self, args):
+    def _cmd_adiciona_produto_carrinho(self, args, loja):
         self._validar_n_args(args, 3)
-        nome = self.loja.adicionar_produto_carrinho(args[0], args[1], int(args[2])) #se receber o nome é porque a função concluiu com sucesso
+        nome = loja.adicionar_produto_carrinho(args[0], args[1], int(args[2])) #se receber o nome é porque a função concluiu com sucesso
         return f"Produto {nome} adicionado com sucesso ao carrinho."
 
-    def _cmd_remove_produto_carrinho(self, args):
+    def _cmd_remove_produto_carrinho(self, args, loja):
         self._validar_n_args(args, 2)
-        nome = self.loja.remover_produto_carrinho(args[0], args[1]) #se receber o nome é porque a função concluiu com sucesso
+        nome = loja.remover_produto_carrinho(args[0], args[1]) #se receber o nome é porque a função concluiu com sucesso
         return f"Produto {nome} removido com sucesso do carrinho de compras."
 
-    def _cmd_lista_carrinho(self, args):
+    def _cmd_lista_carrinho(self, args, loja):
         self._validar_n_args(args, 1)
-        nr_total_produtos = self.loja.obter_quantidade_produtos_carrinho(int(args[0]))
+        nr_total_produtos = loja.obter_quantidade_produtos_carrinho(int(args[0]))
 
         if(nr_total_produtos == 0): #caso tenha 0 produtos no carrinho
             return "Carrinho vazio."
         
-        nr_quantidade_total = self.loja.obter_quantidade_carrinho(int(args[0]))
-        carrinho = self.loja.lista_carrinho(int(args[0]))
-        preco_total = self.loja.obter_valor_total_carrinho(int(args[0]))
+        nr_quantidade_total = loja.obter_quantidade_carrinho(int(args[0]))
+        carrinho = loja.lista_carrinho(int(args[0]))
+        preco_total = loja.obter_valor_total_carrinho(int(args[0]))
 
         res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: {preco_total:.2f} euros\n"
 
@@ -171,22 +171,22 @@ class Processador:
     
         return res
 
-    def _cmd_checkout(self, args):
+    def _cmd_checkout(self, args, loja):
         self._validar_n_args(args, 1)
-        self.loja.checkout_carrinho_cliente(int(args[0]))
+        loja.checkout_carrinho_cliente(int(args[0]))
         return "Checkout de carrinho de compras efetuado com sucesso. Encomenda criada com sucesso a partir do carrinho."
 
-    def _cmd_lista_encomenda(self, args):
+    def _cmd_lista_encomenda(self, args, loja):
         self._validar_n_args(args, 1)
-        encomendas = self.loja.lista_encomenda(int(args[0]))
-        cliente = self.loja.obter_cliente_pelo_id(int(args[0]))
-        categorias_top = self.loja.categoria_top_encomendas_cliente(int(args[0]))
+        encomendas = loja.lista_encomenda(int(args[0]))
+        cliente = loja.obter_cliente_pelo_id(int(args[0]))
+        categorias_top = loja.categoria_top_encomendas_cliente(int(args[0]))
 
         
         res = f"\nCliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
         res += f"Total Encomendas: {len(encomendas)}\n"
-        res += f"Total Produtos: {self.loja.total_produtos_encomendas_cliente(int(args[0]))}\n"
-        res += f"Total Preço: {self.loja.total_preco_encomendas_cliente(int(args[0]))}\n"
+        res += f"Total Produtos: {loja.total_produtos_encomendas_cliente(int(args[0]))}\n"
+        res += f"Total Preço: {loja.total_preco_encomendas_cliente(int(args[0]))}\n"
     
         #as encomendas vão ter pelo menos uma categoria top
         res += f"Categoria Top: {categorias_top[0]}"
@@ -202,7 +202,7 @@ class Processador:
             res += f"ID Encomenda: {e.obter_id()}\n"
             res += f"Data Encomenda: {e.obter_data().strftime('%Y-%m-%d %H:%M:%S')}\n"
             res += f"Total Produtos: {len(e.produtos_da_encomenda())}\n"
-            res += f"Total Quantidade: {self.loja.quantidade_produtos_encomenda(e.obter_id())}\n"
+            res += f"Total Quantidade: {loja.quantidade_produtos_encomenda(e.obter_id())}\n"
             res += f"Total Preço: {e.total:.2f} euros\n"
 
             for p in e.produtos_da_encomenda():
@@ -217,12 +217,16 @@ class Processador:
         self._validar_n_args(args, 0)
         return "Saindo da aplicação do lado do servidor."
     
-    def processar_comando(self, comando):
+    def processar_comando(self, comando, skeleton):
         try:
             nome_comando, args = self._dividir_comando(comando)
             handler = self._obter_handler(nome_comando)
-        
-            resultado = handler(args)
+            loja = skeleton.get_loja()
+            resultado = handler(args, loja)
             return resultado
-        except (ExcepcaoSupermercado, ExcepcaoComandoInvalido) as e:
-            return f"NOK; {e}"
+        except ExcepcaoNegocio as e:
+            return [e.code, [e.msg]]
+        except ExcepcaoValidacao as e:
+            return [e.code, [e.msg]]
+        except ExcepcaoComando as e:
+            return [e.code, [e.msg]]

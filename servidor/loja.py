@@ -4,13 +4,11 @@ from datetime import datetime
 from copy import copy
 from shared.utilities import normalizar_nome
 
-from servidor.excepcoes import ExcepcaoSupermercadoCategoriaJaExistente, ExcepcaoSupermercadoCategoriaNaoExistente, ExcepcaoSupermercadoCategoriaComStock, ExcepcaoSupermercadoProdutoJaExistente, ExcepcaoSupermercadoPrecoInvalido, ExcepcaoSupermercadoStockInvalido,ExcepcaoSupermercadoStockDisponivelInvalido, ExcepcaoSupermercadoProdutoNaoExiste, ExcepcaoSupermercadoProdutoNaoExistente, ExcepcaoSupermercadoClienteNaoExiste
-from servidor.excepcoes import ExcepcaoSupermercadoProdutoNaoEncontrado, ExcepcaoSupermercadoCarrinhoVazio
-from servidor.excepcoes import ExcepcaoSupermercado
 from servidor.categoria import Categoria
 from servidor.cliente import Cliente
 from servidor.produto import Produto
 from servidor.encomenda import Encomenda
+from shared.excepcoes_shared import *
 
 
 
@@ -34,34 +32,34 @@ class Loja:
     def criar_categoria(self, nome):
         nome = normalizar_nome(nome)
         if self.obter_id_categoria(nome) is not None:
-            raise ExcepcaoSupermercadoCategoriaJaExistente(nome)
+            raise CategoriaJaExiste(nome)
         categoria = Categoria(nome)
-        self._categorias[categoria.id] = categoria
+        self._categorias[categoria.id_categoria] = categoria
         return categoria
     
     def obter_id_categoria(self, nome): 
         for c in self._categorias.values(): 
             if nome == c.nome: 
-                return c.id
+                return c.id_categoria
         return None
     
     #função auxiliar para facilitar o acesso ao id de um produto
     def obter_id_produto(self, nome):
         for p in self._produtos.values():
             if nome == p._nome_produto:
-                return p.id
+                return p.id_produto
         return None
 
     #função que lista as categorias que existem na loja
     def listar_categorias(self):
         ordem_id_categoria = []
         for c in self._categorias.values():
-            ordem_id_categoria.append(c.id) #adiciona a uma lista o id de cada categoria existente
+            ordem_id_categoria.append(c.id_categoria) #adiciona a uma lista o id de cada categoria existente
 
         ordem_id_categoria.sort() #organiza a lista de ids
         categorias_ordenadas = []
-        for id in ordem_id_categoria:
-            categorias_ordenadas.append(self._categorias[id]) #põe por ordem dos ids previamente organizados as categorias que lhes são associadas
+        for id_categoria in ordem_id_categoria:
+            categorias_ordenadas.append(self._categorias[id_categoria]) #põe por ordem dos ids previamente organizados as categorias que lhes são associadas
 
         return categorias_ordenadas
     
@@ -69,11 +67,11 @@ class Loja:
     def remover_categoria(self, nome):
         nome = normalizar_nome(nome) #normaliza o nome dado para a categoria de forma a evitar erros
         if self.obter_id_categoria(nome) is None:
-            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome) #lança exceção caso a categoria não exista
+            raise CategoriaNaoExiste(nome) #lança exceção caso a categoria não exista
 
         for p in self._produtos.values():
             if p._nome_categoria == nome and p.quantidade > 0: #averigua se a categoria possui algum produto com stock/quantidade superior a zero
-                raise ExcepcaoSupermercadoCategoriaComStock(nome) #lança uma exceção por possuir stock > 0
+                raise CategoriaComProdutos(nome) #lança uma exceção por possuir stock > 0
         self._categorias.pop(self.obter_id_categoria(nome)) #remove a categoria do dicionário de categorias existente
         return nome
     
@@ -88,18 +86,18 @@ class Loja:
         preco = round(preco, 2) #arredonda números evitando casos como 3.141592...
 
         if self.obter_id_categoria(nome_categoria) is None:
-            raise ExcepcaoSupermercadoCategoriaNaoExistente(nome_categoria) #lança uma exceção caso a categoria não exista
+            raise CategoriaNaoExiste(nome_categoria) #lança uma exceção caso a categoria não exista
 
         if self.obter_id_produto(nome_produto) is not None:
-            raise ExcepcaoSupermercadoProdutoJaExistente(nome_produto) #lança uma exceção caso o produto já exista
+            raise ProdutoJaExiste(nome_produto) #lança uma exceção caso o produto já exista
 
         if preco <= 0:
-            raise ExcepcaoSupermercadoPrecoInvalido(preco) #lança uma exceção caso o valor do preço intoduzido seja menor ou igual a zero
+            raise PrecoInvalido #lança uma exceção caso o valor do preço intoduzido seja menor ou igual a zero
         if quantidade < 0:
-            raise ExcepcaoSupermercadoStockInvalido(quantidade) #lança uma exceção caso o valor da quantidade intoduzida seja menor que zero
+            raise QuantidadeInvalida #lança uma exceção caso o valor da quantidade intoduzida seja menor que zero
 
         cria_produto = Produto(nome_produto, nome_categoria, preco, quantidade)
-        self._produtos[cria_produto.id] = cria_produto #associa a um id o produto criado
+        self._produtos[cria_produto.id_produto] = cria_produto #associa a um id o produto criado
         self._categorias[self.obter_id_categoria(nome_categoria)].adicionar_numero_produtos() #adiciona o produto ao número de produtos existente da categoria associada
         return nome_produto
     
@@ -107,15 +105,15 @@ class Loja:
     def listar_produtos(self):
         ordem_id_produtos = []
         for p in self._produtos.values():
-            ordem_id_produtos.append(p.id) #adiciona a uma lista o id de cada produto existente
+            ordem_id_produtos.append(p.id_produto) #adiciona a uma lista o id de cada produto existente
 
         ordem_id_produtos.sort() #organiza a lista de ids
         produtos_ordenados = []
         quantidade_total_produtos = 0
 
-        for id in ordem_id_produtos:
-            produtos_ordenados.append(self._produtos[id]) #põe por ordem dos ids previamente organizados os produtos que lhes são associados
-            quantidade_total_produtos += self._produtos[id].quantidade #adiciona à quantidade total de produtos a quantidade corresponde a cada produto
+        for id_produto in ordem_id_produtos:
+            produtos_ordenados.append(self._produtos[id_produto]) #põe por ordem dos ids previamente organizados os produtos que lhes são associados
+            quantidade_total_produtos += self._produtos[id_produto].quantidade #adiciona à quantidade total de produtos a quantidade corresponde a cada produto
 
         return produtos_ordenados, quantidade_total_produtos
     
@@ -124,10 +122,10 @@ class Loja:
         nome_produto = normalizar_nome(nome_produto) #normaliza o nome dado para o produto de forma a evitar erros
         
         if delta_quantidade <= 0:
-            raise ExcepcaoSupermercadoStockInvalido(delta_quantidade) #lança uma exceção caso a quantidade introduzida seja menor ou igual a zero
+            raise QuantidadeInvalida(delta_quantidade) #lança uma exceção caso a quantidade introduzida seja menor ou igual a zero
 
         if self.obter_id_produto(nome_produto) is None:
-            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto) #lança uma exceção cado o produto não exista
+            raise ProdutoNaoExiste(nome_produto) #lança uma exceção cado o produto não exista
 
         self._produtos[self.obter_id_produto(nome_produto)].quantidade += delta_quantidade #adiciona ao stock a quantidade adicional introduzida
         return nome_produto
@@ -138,10 +136,10 @@ class Loja:
         novo_preco = round(novo_preco, 2) #arredondar numeros evitando casos com 3.141592...
         
         if self.obter_id_produto(nome_produto) is None:
-            raise ExcepcaoSupermercadoProdutoNaoExistente(nome_produto) #lança uma exceção cado o produto não exista
+            raise ProdutoNaoExiste(nome_produto) #lança uma exceção cado o produto não exista
         
         if novo_preco <= 0:
-            raise ExcepcaoSupermercadoPrecoInvalido(novo_preco) #lança uma exceção caso o preço introduzido seja menor ou igual a zero
+            raise PrecoInvalido(novo_preco) #lança uma exceção caso o preço introduzido seja menor ou igual a zero
 
         self._produtos[self.obter_id_produto(nome_produto)].preco = novo_preco #associa o valor do novo preço à variável de preço do produto
         return nome_produto
@@ -154,12 +152,12 @@ class Loja:
     def criar_cliente(self, nome, email, password):
         if self.obter_id_cliente(email) is not None:
             #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
-            raise ExcepcaoSupermercado("O email do cliente já existe.")
+            raise EmailJaExiste()
         
         nome = normalizar_nome(nome) #normalização do nome do cliente
 
         cliente = Cliente(nome, email, password)
-        self._clientes[cliente.id] = cliente    
+        self._clientes[cliente.id_cliente] = cliente
         return cliente
 
     #função que retorna o id do cliente com base no email
@@ -173,19 +171,19 @@ class Loja:
     def listar_clientes(self):
         ordem_id_clientes = []
         for c in self._clientes.values():
-            ordem_id_clientes.append(c.id) #insere na lista os ids dos clientes
+            ordem_id_clientes.append(c.id_cliente) #insere na lista os ids dos clientes
         
         ordem_id_clientes.sort() #ordena os ids dos clientes
         clientes_ordenados = []
-        for id in ordem_id_clientes:
-            clientes_ordenados.append(self._clientes[id]) #adiciona à lista os clientes pela ordem do id
+        for id_cliente in ordem_id_clientes:
+            clientes_ordenados.append(self._clientes[id_cliente]) #adiciona à lista os clientes pela ordem do id
 
         return clientes_ordenados
 
     #função que retorna um objeto do tipo cliente com base no id
     def obter_cliente_pelo_id(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         return self._clientes[id_cliente] 
 
@@ -198,11 +196,11 @@ class Loja:
         nome = normalizar_nome(nome)
 
         if quantidade <= 0:
-            raise ExcepcaoSupermercadoStockInvalido(quantidade) #lança uma exceção se a quantidade for inválida
+            raise QuantidadeInvalida(quantidade) #lança uma exceção se a quantidade for inválida
         id_p = self.obter_id_produto(nome)
 
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         if id_p is not None: 
             if self._produtos[id_p].quantidade - quantidade >= 0: #verifica stock
@@ -210,9 +208,9 @@ class Loja:
                 self._clientes[int(id_cliente)].adiciona_produto_carrinho(nome, quantidade)
                 return nome
             else: 
-                raise ExcepcaoSupermercadoStockDisponivelInvalido(quantidade) #lança uma exceção caso o stock deste produto esteja indisponível
+                raise StockInsuficiente(quantidade) #lança uma exceção caso o stock deste produto esteja indisponível
         else:
-            raise ExcepcaoSupermercadoProdutoNaoExiste(nome) #lança uma exceção caso o produto não exista
+            raise ProdutoNaoExiste(nome) #lança uma exceção caso o produto não exista
 
     #função que remove um produto do carrinho de um cliente
     def remover_produto_carrinho(self, id_cliente, nome):
@@ -221,21 +219,21 @@ class Loja:
         id_p = self.obter_id_produto(nome) #obtém do id do produto a remover
 
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         if id_p is not None:
             quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome) #vai remover o produto do carrinho do cliente
             if(quantidade == 0): #caso a função retorne 0 é porque não conseguiu remover nada do carrinho 
-                raise ExcepcaoSupermercadoProdutoNaoEncontrado(nome) #lança uma exceção de produto não encontrado no carrinho
+                raise ProdutoNaoNoCarrinho(nome) #lança uma exceção de produto não encontrado no carrinho
             self._produtos[id_p].quantidade += quantidade    
             return nome 
         else:
-            raise ExcepcaoSupermercadoProdutoNaoExiste(nome) #lança uma exceção caso o produto não exista
+            raise ProdutoNaoExiste(nome) #lança uma exceção caso o produto não exista
     
     #função que lista o carrinho de um determinado cliente
     def lista_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
 
@@ -253,20 +251,20 @@ class Loja:
     #função que retorna a quantidade de produtos no carrinho de um cliente
     def obter_quantidade_produtos_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         return self._clientes[id_cliente].quantidade_produtos_carrinho()
     
     #função que retorna a quantidade total no carrinho de um cliente
     def obter_quantidade_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         return self._clientes[id_cliente].quantidade_carrinho()
     
     #função que retorna o valor em euros total do carrinho de um cliente
     def obter_valor_total_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
         preco = 0.0
@@ -283,10 +281,10 @@ class Loja:
     #função que faz o checkout do carrinho de um cliente e transforma em uma encomenda    
     def checkout_carrinho_cliente(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
         
         if(self._clientes[id_cliente].quantidade_produtos_carrinho() == 0):
-            raise ExcepcaoSupermercadoCarrinhoVazio(id_cliente) #lança uma exceção caso o carrinho do cliente esteja vazio
+            raise CarrinhoVazio(id_cliente) #lança uma exceção caso o carrinho do cliente esteja vazio
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
         soma = self.obter_valor_total_carrinho(id_cliente) #calcula o preço total do carrinnho
@@ -304,7 +302,7 @@ class Loja:
     #função que lista todas as encomendas de um cliente
     def lista_encomenda(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ExcepcaoSupermercadoClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
     
         encomendas_cliente = [] #lista vazia que vai ser retornada com as encomendas deste cliente
 

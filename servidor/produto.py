@@ -4,7 +4,7 @@ class Produto:
     _contador_global = 1
 
     def __init__(self, nome_produto, nome_categoria, preco, quantidade):
-        self.id = Produto._contador_global
+        self.id_produto = Produto._contador_global
         self._nome_produto = nome_produto
         self._nome_categoria = nome_categoria
         self.preco = preco
@@ -12,7 +12,7 @@ class Produto:
         Produto._contador_global += 1
 
     def obter_id(self):
-        return self.id
+        return self.id_produto
 
     def obter_categoria(self):
         return self._nome_categoria
