@@ -9,7 +9,12 @@ Vamos considerar que estamos na pasta raiz do projeto "Market Place"
 2. Abrir um outro terminal e executar o seguinte comando para abrir o cliente
     python -m cliente.main <porto>
 
-Nota: É possível ter mais que um cliente conectado ao servidor. 
+Modificações dos códigos de resposta:
 
-As funções que fizemos da loja.py foram devidamente identificadas e comentadas. 
-Decidimos representar os produtos, clientes e encomendas(para além das categorias que já estavam), como objetos em classes. 
+-Lista Categorias:
+--- Enunciado: [20200, [<lista_categorias_ordenadas>], [<lista_produtos_ordenadas]]
+--- Nossa versão: [20200, [<lista_categorias_ordenadas>]]
+
+Justificação: A lista de produtos é passada mas devido aos métodos existentes na objeto Categorias
+não existe a necessidade de passar a lista dos produtos, para além que acrescentaria código do lado 
+do servidor.

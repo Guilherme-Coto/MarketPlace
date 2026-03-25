@@ -91,19 +91,7 @@ class Processador:
 
         categorias = self.loja.listar_categorias() #obtem dados da Loja (Lógica de Negócio)
 
-        nr_total_categorias = len(categorias) #a partir do tamnaho da linha obtem-se o numero de categorias
-        nr_total_produtos = 0
-        for c in categorias:
-            nr_total_produtos += c.obter_numero_produtos() #para cada categoria existente na lista obtem-se o número de produtos que lhe é associada
-
-        if nr_total_categorias == 0: #caso não haja categorias na loja
-            res = "Sem Categorias"
-        else:
-            res = f"\nTotal Categorias: {nr_total_categorias} \nTotal Produtos: {nr_total_produtos}\n"
-            for c in categorias:
-                res2 = f"\n{c.obter_id()} - {c.obter_nome()} ({c.obter_numero_produtos()} produtos);" #para cada categoria chama-se os métodos da classe que se deseja
-                res += res2
-        return res
+        return [20200, [categorias]]
 
 
     def _cmd_remove_categoria(self,args):
@@ -123,17 +111,8 @@ class Processador:
         self._validar_n_args(args, 0)
         produtos, quantidade_total_produtos = self.loja.listar_produtos() #obtem dados da Loja (Lógica de Negócio)
 
-        nr_total_produtos = len(produtos) #a partir do tamnaho da lista dos produtos obtem-se o numero total dos produtos
-
-        if nr_total_produtos == 0: #caso não haja produtos na loja
-            res = "Sem Produtos"
-        else:
-            res = f"\nTotal Produtos: {nr_total_produtos}\nTotal Quantidade: {quantidade_total_produtos}\n"
-            for p in produtos:
-                res2 = f"\n{p.obter_id()} - {p.obter_nome_produto()} ({p.obter_categoria()}, {p.obter_preco():.2f} euros, {p.obter_quantidade()} unidades);" #para cada produto chama-se os métodos da classe que se deseja
-                res += res2
-        return res
-
+        return [20500, [produtos], quantidade_total_produtos] 
+        
     def _cmd_aumenta_stock(self, args):
         self._validar_n_args(args, 2)
         nome_produto , delta_quantidade= args[0], int(args[1])
