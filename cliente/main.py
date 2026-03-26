@@ -4,6 +4,7 @@ from sys import argv
 import sys
 from  shared.socket_utilities import PontoAcesso
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
+from shared.excepcoes_shared import ComandoDesconhecido
 #from cliente.rede import TCPSocketCliente
 from cliente.stub import Stub
 from cliente.interpretador import Interpretador
@@ -37,8 +38,8 @@ def main():
             resposta = stub.processa(comando)
             output = intrepertador.recebe_resposta(resposta)
             print('ClIENTE>: %s' % output )
-        except ExcepcaoConfiguracaoInvalida as e:
-            print("CLIENTE>", e)
+                except ComandoDesconhecido as e:
+            print("CLIENTE>", e.msg)
     
     stub.close()
 

@@ -73,11 +73,7 @@ class Processador:
             raise NumeroArgumentosInvalido(n, len(args))
 
     def _obter_handler(self, nome):
-        try:
-            comando = self.HANDLERS[nome] 
-        except KeyError:
-            raise ComandoDesconhecido(nome)
-        return comando
+        return self.HANDLERS[nome]
 
     def _cmd_cria_categoria(self, args, loja):
         self._validar_n_args(args, 1)
