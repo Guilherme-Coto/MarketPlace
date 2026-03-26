@@ -108,7 +108,7 @@ class Processador:
 
         return [20500, [produtos], quantidade_total_produtos] 
         
-        def _cmd_aumenta_stock(self, args, loja):
+    def _cmd_aumenta_stock(self, args, loja):
         self._validar_n_args(args, 2)
         nome_produto , delta_quantidade= args[0], int(args[1])
         produto = loja.aumentar_stock(nome_produto, delta_quantidade) #obtem dados da Loja (Lógica de Negócio)
