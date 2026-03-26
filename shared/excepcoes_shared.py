@@ -6,21 +6,22 @@ class OpCodes:
 
     def __init__(self):
         #Lista de Handlers de pedidos (são usados pelo cliente)
+        # Esta lista tem (COMANDO, (PERMISSÕES))
         self.HANDLERS = {
-            "CRIA_CATEGORIA": self.CRIA_CATEGORIA,
-            "LISTA_CATEGORIAS": self.LISTA_CATEGORIAS,
-            "REMOVE_CATEGORIA": self.REMOVE_CATEGORIA,
-            "CRIA_PRODUTO": self.CRIA_PRODUTO,
-            "LISTA_PRODUTOS": self.LISTA_PRODUTOS,
-            "AUMENTA_STOCK_PRODUTO": self.AUMENTA_STOCK,
-            "ATUALIZA_PRECO_PRODUTO": self.ATUALIZA_PRECO,
-            "CRIA_CLIENTE": self.CRIA_CLIENTE,
-            "LISTA_CLIENTES": self.LISTA_CLIENTES,
-            "ADICIONA_PRODUTO_CARRINHO": self.ADICIONA_PRODUTO_CARRINHO,
-            "REMOVE_PRODUTO_CARRINHO": self.REMOVE_PRODUTO_CARRINHO,
-            "LISTA_CARRINHO": self.LISTA_CARRINHO,
-            "CHECKOUT_CARRINHO": self.CHECKOUT_CARRINHO,
-            "LISTA_ENCOMENDAS": self.LISTA_ENCOMENDAS,
+            "CRIA_CATEGORIA": [self.CRIA_CATEGORIA, [3]],
+            "LISTA_CATEGORIAS": [self.LISTA_CATEGORIAS, [0,1,2,3]],
+            "REMOVE_CATEGORIA": [self.REMOVE_CATEGORIA, [3]],
+            "CRIA_PRODUTO": [self.CRIA_PRODUTO, [2,3]],
+            "LISTA_PRODUTOS": [self.LISTA_PRODUTOS, [0,1,2,3]],
+            "AUMENTA_STOCK_PRODUTO": [self.AUMENTA_STOCK,[2,3]],
+            "ATUALIZA_PRECO_PRODUTO": [self.ATUALIZA_PRECO,[2,3]],
+            "CRIA_CLIENTE": [self.CRIA_CLIENTE,[0]],
+            "LISTA_CLIENTES": [self.LISTA_CLIENTES,[2,3]],
+            "ADICIONA_PRODUTO_CARRINHO": [self.ADICIONA_PRODUTO_CARRINHO,[1]],
+            "REMOVE_PRODUTO_CARRINHO": [self.REMOVE_PRODUTO_CARRINHO,[1]],
+            "LISTA_CARRINHO": [self.LISTA_CARRINHO,[1]],
+            "CHECKOUT_CARRINHO": [self.CHECKOUT_CARRINHO,[1]],
+            "LISTA_ENCOMENDAS": [self.LISTA_ENCOMENDAS,[1,2,3]],
             #"EXIT": self._cmd_sai_aplicacao
             
             #Códigos de Ok
@@ -75,8 +76,6 @@ class OpCodes:
             "OPERACAO_NAO_AUTORIZADA": self.OPERACAO_NAO_AUTORIZADA,
             "UTILIZADOR_NAO_AUTENTICADO": self.UTILIZADOR_NAO_AUTENTICADO,
             "ERRO_INTERNO_SERVIDOR": self.ERRO_INTERNO_SERVIDOR
-
-
         }
 
     # -------------------------
@@ -193,6 +192,12 @@ class OpCodes:
     def getCodigoPorComando(self, comando):
         if self.HANDLERS[comando]:
             return self.HANDLERS[comando]
+
+    def verificarPermissaoComando(self, comando, id_perfil):
+        print(self.HANDLERS[comando])
+        if id_perfil in self.HANDLERS[comando][1]:
+            return True
+        return False
 
 #--------------------------------------------------
 #--------------------------------------------------

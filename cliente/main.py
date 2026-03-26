@@ -10,8 +10,8 @@ from cliente.stub import Stub
 from cliente.interpretador import Interpretador
 
 def main():
-    if len(argv) != 2:
-        print("CLIENTE> Uso: python -m cliente.main <porto>")
+    if len(argv) != 4:
+        print("CLIENTE> Uso: python -m cliente.main <porto> <id_utilizador> <id_perfil>")
         sys.exit(1)
 
     try: 
@@ -26,7 +26,7 @@ def main():
     # TODO: chama funcoes no cliente para contactar o servidor e enviar mensagens
     #cliente = TCPSocketCliente(ponto_acesso)
     
-    stub = Stub(ponto_acesso)
+    stub = Stub(ponto_acesso, argv[2], argv[3])
     intrepertador = Interpretador()
 
     while True:

@@ -12,6 +12,7 @@ class Skeleton:
         self.op_codes = OpCodes()
         self.loja = Loja()
 
+
     def sock_server(self):
         return self.rede.sock
 
@@ -30,6 +31,12 @@ class Skeleton:
 
         pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
         comando = str(pedido) #converte para string
+
+        if(self.op_codes.verificarPermissaoComando(comando, mensagem[2])):
+            print("Permissão concedida")
+        else:
+            print("Permissão negada")
+        
 
         #caso seja sobre o carrinho adiciona o id do cliente à mensagem
         if(comando.split("_")[-1] == "CARRINHO"):

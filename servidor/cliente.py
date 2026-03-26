@@ -3,12 +3,13 @@
 class Cliente:
     _contador_global = 1
 
-    def __init__(self, nome, email, password):
+    def __init__(self, nome, email, password, tipo_perfil=1):
         self.id_cliente = Cliente._contador_global
         self.nome = nome
         self.email = email
         self.password = password
         self.carrinho = {} #carrinho do cliente
+        self.tipo_perfil = tipo_perfil #por defeito o tipo de perfil vai ser cliente 
         Cliente._contador_global += 1
 
     #função que retorna o id do cliente

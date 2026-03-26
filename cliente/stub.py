@@ -5,11 +5,13 @@ import struct, pickle #verificar se o pickle vem do stub ou rede
 
 class Stub:
 
-    def __init__(self, ponto_acesso):
+    def __init__(self, ponto_acesso, id_utilizador, id_perfil):
         self.rede = TCPSocketCliente(ponto_acesso)
         self.rede.criar_socket_cliente()
         self.op_codes = OpCodes()
         self.id_cliente = 0
+        self.id_utilizador = id_utilizador
+        self.id_perfil = id_perfil
 
     def processa(self, msg_str):
         self.envia(msg_str)

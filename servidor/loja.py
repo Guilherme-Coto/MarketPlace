@@ -19,6 +19,7 @@ class Loja:
         self._clientes = {}
         self._produtos = {}
         self._encomendas = {}
+        self.insere_clientes_iniciais() #chama a função dos clientes quando a loja é iniciada
 
     def reset(): 
         Categoria._contador_global = 1
@@ -385,4 +386,16 @@ class Loja:
             elif lista_categorias[l] == lista_categorias[categorias[0]]: #caso seja igual, coloca na lista
                 categorias.append(l)
 
-        return categorias        
+        return categorias       
+    
+    #função que insere os quatro tipos de clientes iniciais
+    def insere_clientes_iniciais(self):
+        anonimo = Cliente("Anonimo", "anonimo@gmail.com", "123", 0)
+        cliente = Cliente("Registado", "registado@gmail.com", "123", 1)
+        funcionario = Cliente("Funcionário", "funcionario@gmail.com", "123", 2)
+        administrador = Cliente("Administrador", "administrador@gmail.com", "123", 3)
+
+        self._clientes[anonimo.id_cliente] = anonimo
+        self._clientes[cliente.id_cliente] = cliente
+        self._clientes[funcionario.id_cliente] = funcionario
+        self._clientes[administrador.id_cliente] = administrador

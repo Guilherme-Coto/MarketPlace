@@ -92,3 +92,6 @@ sucesso.
 
 --------------------
 
+(por um exit no servidor e reset)
+2) Perguntar do reset
+3) Perguntar da autenticacao(como é suposto implementar o sistema de pessoas)
