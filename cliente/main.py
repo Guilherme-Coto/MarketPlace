@@ -38,7 +38,7 @@ def main():
             resposta = stub.processa(comando)
             output = intrepertador.recebe_resposta(resposta)
             print('ClIENTE>: %s' % output )
-                except ComandoDesconhecido as e:
+        except ComandoDesconhecido as e:
             print("CLIENTE>", e.msg)
     
     stub.close()
