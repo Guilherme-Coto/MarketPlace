@@ -9,6 +9,7 @@ class Stub:
         self.rede = TCPSocketCliente(ponto_acesso)
         self.rede.criar_socket_cliente()
         self.op_codes = OpCodes()
+        self.id_cliente = 0
 
     def processa(self, msg_str):
         self.envia(msg_str)
@@ -18,11 +19,12 @@ class Stub:
     def envia(self, msg_str): 
         partes_mensagem = msg_str.split()
 
-        print(partes_mensagem)
+        print(f"Enviado: {partes_mensagem}")
         codigo = self.op_codes.getCodigoPorComando(partes_mensagem[0])
         
         #a estrutura da mensagem é:
         # [codigo pedido,[argumentos], id_perfil, id_utilizador]
+
         mensagem = [codigo, partes_mensagem[1:], 1, 1] 
         mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
         size_bytes = struct.pack('i',len(mensagem_bytes))

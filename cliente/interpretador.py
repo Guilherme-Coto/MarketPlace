@@ -12,8 +12,8 @@ class Interpretador:
             20300 : self._resposta_remove_categoria,
             20400 : self._resposta_cria_produto,
             20500 : self._resposta_lista_produtos,
-            20600 : self._resposta_aumenta_stock_produto, #aqui falta um argumento
-            20700 : self._resposta_atualiza_preco_produto, #aqui falta um argumento
+            20600 : self._resposta_aumenta_stock_produto,
+            20700 : self._resposta_atualiza_preco_produto, 
             20800 : self._resposta_cria_cliente,
             20900 : self._resposta_lista_clientes,
             21000 : self._resposta_adiciona_produto_carrinho,
@@ -51,7 +51,7 @@ class Interpretador:
         return f"Produto {resposta[0][0]} criado com sucesso."
 
     def _resposta_lista_produtos(self, resposta):
-        produtos  = resposta[0][0]
+        produtos  = resposta[0]
         quantidade_total_produtos = resposta[1]
         nr_total_produtos = len(produtos) #a partir do tamnaho da lista dos produtos obtem-se o numero total dos produtos
 
@@ -67,32 +67,78 @@ class Interpretador:
 
 
     def _resposta_aumenta_stock_produto(self, resposta): 
-        pass
-
+        return f"Stock do produto {resposta[0][0]} aumentado em {resposta[1]} unidades com sucesso."
+    
     def _resposta_atualiza_preco_produto(self, resposta):
-        pass
-        #return f"Stock do produto {produto} aumentado em {delta_quantidade} unidades com sucesso."
+        print(f"1) {resposta}")
+        return f"O preço do produto {resposta[0][0]} foi atualizado para {resposta[1]} com sucesso."
 
     def _resposta_cria_cliente(self, resposta):
-        pass
+        return f"Cliente criado com sucesso com identificador único {resposta[0][0].obter_id()}"
 
     def _resposta_lista_clientes(self, resposta):
-        pass
+        clientes = resposta[0][0]
+
+        nr_clientes = len(clientes)
+        if nr_clientes == 0:
+            res = "Sem Clientes" #caso a loja retorne 0 clientes
+        else:
+            res = f"Total Clientes: {nr_clientes}\n"
+            for c in clientes:
+                res += f"\n{c.obter_id()} - {c.obter_nome_cliente()} ({c.obter_email()});"
+        return res
 
     def _resposta_adiciona_produto_carrinho(self, resposta):
-        pass
+        return f"Produto {resposta[0][0]} adicionado com sucesso ao carrinho."
 
     def _resposta_remove_produto_carrinho(self, resposta):
-        pass
+        return f"Produto {resposta[0][0]} removido com sucesso do carrinho de compras."
 
     def _resposta_lista_carrinho(self, resposta):
-        pass
+        nr_total_produtos = resposta[1]
+        if(nr_total_produtos == 0): #caso tenha 0 produtos no carrinho
+            return "Carrinho vazio."
+        
+        carrinho = resposta[0][0]
+        nr_quantidade_total = resposta[2]
+        preco_total = resposta[3]
+
+        res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: {preco_total:.2f} euros\n"        
+
+        for entrada in carrinho:
+            res += "\n" + entrada
+
+        return res
 
     def _resposta_checkout_carrinho(self, resposta):
         return f"Checkout de carrinho de compras efetuado com sucesso. Encomenda criada com sucesso a partir do carrinho."
 
     def _resposta_lista_encomendas(self, resposta):
-        pass
+        encomendas = resposta[0][0]
+        cliente = resposta[1]
+        categorias_top = resposta[2]
+        total_produtos = resposta[3]
+        total_preco = resposta[4]
+
+        res = f"\nCliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
+        res += f"Total Encomendas: {len(encomendas)}\n"
+        res += f"Total Produtos: {total_produtos}\n"
+        res += f"Total Preço: {total_preco}\n"
+    
+        #as encomendas vão ter pelo menos uma categoria top
+        res += f"Categoria Top: {categorias_top[0]}"
+
+        #caso hajam mais, vão ser listas
+        if(len(categorias_top) > 1):
+            for ct in categorias_top[1:]:
+                res += f", {ct}"
+
+        res += "\n\n"
+
+        for e in encomendas:
+            res += e
+
+        return res
     
 
     def recebe_resposta(self, resposta):        
@@ -103,3 +149,4 @@ class Interpretador:
             print("Erro (modo de erro temporário)")
             
         return None
+    

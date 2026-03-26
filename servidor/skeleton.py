@@ -27,11 +27,16 @@ class Skeleton:
         print("Recebi \'" + str(mensagem) + "\'")
 
         pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
+        comando = str(pedido) #converte para string
 
-        comando = str(pedido)
+        #caso seja sobre o carrinho adiciona o id do cliente à mensagem
+        if(comando.split("_")[-1] == "CARRINHO"):
+            comando += f" {mensagem[2]}" 
+
         for arg in mensagem[1]: #vai percorrer a lista de argumentos
             comando += f" {arg}"    
-    
+
+
         resposta = self.processador.processar_comando(comando)
         self.envia(cliente, resposta)
 
@@ -40,7 +45,6 @@ class Skeleton:
     def envia(self, cliente, resposta): 
         mensagem_bytes = pickle.dumps(resposta,protocol=pickle.HIGHEST_PROTOCOL)
         size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
-        
         
         self.rede.enviar_resposta(cliente,size_bytes,mensagem_bytes)
 

@@ -117,64 +117,49 @@ class Processador:
         self._validar_n_args(args, 2)
         nome_produto , delta_quantidade= args[0], int(args[1])
         produto = self.loja.aumentar_stock(nome_produto, delta_quantidade) #obtem dados da Loja (Lógica de Negócio)
+        
+        return [20600, [produto], delta_quantidade]
 
     def _cmd_atualiza_preco(self, args):
         self._validar_n_args(args, 2)
         nome_produto, novo_preco= args[0], float(args[1])
         produto = self.loja.atualizar_preco(nome_produto, novo_preco) #obtem dados da Loja (Lógica de Negócio)
-        return f"O preco do produto {produto} foi atualizado para {novo_preco} com sucesso."
-
+        return [20700, [produto], novo_preco]
+    
     def _cmd_cria_cliente(self, args):
         self._validar_n_args(args, 3)
         cliente = self.loja.criar_cliente(args[0], args[1], args[2]) #cria um cliente na loja
-        return f"Cliente criado com sucesso com identificador único {cliente.obter_id()}"
+        return [20800, [cliente]]
 
     def _cmd_lista_clientes(self, args):
         self._validar_n_args(args, 0)
-
         clientes = self.loja.listar_clientes()
-
-        nr_clientes = len(clientes)
-        if nr_clientes == 0:
-            res = "Sem Clientes" #caso a loja retorne 0 clientes
-        else:
-            res = f"Total Clientes: {nr_clientes}\n"
-            for c in clientes:
-                res += f"\n{c.obter_id()} - {c.obter_nome_cliente()} ({c.obter_email()});"
-        return res
+        return [20900, [clientes]]
 
     def _cmd_adiciona_produto_carrinho(self, args):
         self._validar_n_args(args, 3)
         nome = self.loja.adicionar_produto_carrinho(args[0], args[1], int(args[2])) #se receber o nome é porque a função concluiu com sucesso
-        return f"Produto {nome} adicionado com sucesso ao carrinho."
+        return [21000, [nome]]
 
     def _cmd_remove_produto_carrinho(self, args):
         self._validar_n_args(args, 2)
         nome = self.loja.remover_produto_carrinho(args[0], args[1]) #se receber o nome é porque a função concluiu com sucesso
-        return f"Produto {nome} removido com sucesso do carrinho de compras."
+        return [21100, [nome]]
 
     def _cmd_lista_carrinho(self, args):
         self._validar_n_args(args, 1)
         nr_total_produtos = self.loja.obter_quantidade_produtos_carrinho(int(args[0]))
 
-        if(nr_total_produtos == 0): #caso tenha 0 produtos no carrinho
-            return "Carrinho vazio."
-        
         nr_quantidade_total = self.loja.obter_quantidade_carrinho(int(args[0]))
         carrinho = self.loja.lista_carrinho(int(args[0]))
         preco_total = self.loja.obter_valor_total_carrinho(int(args[0]))
 
-        res = f"Total Produtos: {nr_total_produtos}\nTotal Quantidade; {nr_quantidade_total}\nTotal Preço: {preco_total:.2f} euros\n"
-
-        for entrada in carrinho:
-            res += "\n" + entrada
-    
-        return res
+        return [21200, [carrinho], nr_total_produtos, nr_quantidade_total, preco_total]
 
     def _cmd_checkout(self, args):
         self._validar_n_args(args, 1)
         self.loja.checkout_carrinho_cliente(int(args[0]))
-        return "Checkout de carrinho de compras efetuado com sucesso. Encomenda criada com sucesso a partir do carrinho."
+        return [21300, []]
 
     def _cmd_lista_encomenda(self, args):
         self._validar_n_args(args, 1)
@@ -182,24 +167,13 @@ class Processador:
         cliente = self.loja.obter_cliente_pelo_id(int(args[0]))
         categorias_top = self.loja.categoria_top_encomendas_cliente(int(args[0]))
 
-        
-        res = f"\nCliente: {cliente.obter_nome_cliente()} {cliente.obter_email()}\n"
-        res += f"Total Encomendas: {len(encomendas)}\n"
-        res += f"Total Produtos: {self.loja.total_produtos_encomendas_cliente(int(args[0]))}\n"
-        res += f"Total Preço: {self.loja.total_preco_encomendas_cliente(int(args[0]))}\n"
+        total_produtos = self.loja.total_produtos_encomendas_cliente(int(args[0]))
+        total_preco = self.loja.total_preco_encomendas_cliente(int(args[0]))
     
-        #as encomendas vão ter pelo menos uma categoria top
-        res += f"Categoria Top: {categorias_top[0]}"
-
-        #caso hajam mais, vão ser listas
-        if(len(categorias_top) > 1):
-            for ct in categorias_top[1:]:
-                res += f", {ct}"
-
-        res += "\n\n"
+        encomendas_ret = [] #lista das encomendas a retornar
 
         for e in encomendas:
-            res += f"ID Encomenda: {e.obter_id()}\n"
+            res = f"ID Encomenda: {e.obter_id()}\n"
             res += f"Data Encomenda: {e.obter_data().strftime('%Y-%m-%d %H:%M:%S')}\n"
             res += f"Total Produtos: {len(e.produtos_da_encomenda())}\n"
             res += f"Total Quantidade: {self.loja.quantidade_produtos_encomenda(e.obter_id())}\n"
@@ -211,7 +185,9 @@ class Processador:
             if(len(encomendas) > 1 and e.obter_id() != encomendas[-1].obter_id()):
                 res += "\n\n"
 
-        return res
+            encomendas_ret.append(res) #adiciona a entrada de uma encomenda à lista
+
+        return [21400, [encomendas_ret], cliente, categorias_top, total_produtos, total_preco]
 
     def _cmd_sai_aplicacao(self, args):
         self._validar_n_args(args, 0)
