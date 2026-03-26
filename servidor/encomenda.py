@@ -4,7 +4,7 @@ class Encomenda:
     _contador_global = 1
 
     def __init__(self, id_cliente, data, total):
-        self.id = Encomenda._contador_global
+        self.id_encomenda = Encomenda._contador_global
         self.id_cliente = id_cliente
         self.data = data
         self.produtos = []
@@ -13,7 +13,7 @@ class Encomenda:
 
     #função que retorna o id da encomenda
     def obter_id(self):
-        return self.id
+        return self.id_encomenda
 
     #função que retorna a data da encomenda
     def obter_data(self):

@@ -1,5 +1,5 @@
 from cliente.rede import TCPSocketCliente
-from shared.excepcoes_shared import OpCodes
+from shared.excepcoes_shared import OpCodes, ComandoDesconhecido
 
 import struct, pickle #verificar se o pickle vem do stub ou rede
 
@@ -20,16 +20,18 @@ class Stub:
         partes_mensagem = msg_str.split()
 
         print(f"Enviado: {partes_mensagem}")
-        codigo = self.op_codes.getCodigoPorComando(partes_mensagem[0])
-        
-        #a estrutura da mensagem é:
-        # [codigo pedido,[argumentos], id_perfil, id_utilizador]
+        comando = partes_mensagem[0].upper()
+        try:
+            codigo = self.op_codes.getCodigoPorComando(comando)
+            #a estrutura da mensagem é:
+            # [codigo pedido,[argumentos], id_perfil, id_utilizador]
+            mensagem = [codigo, partes_mensagem[1:], 1, 1]
+            mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
+            size_bytes = struct.pack('i',len(mensagem_bytes))
 
-        mensagem = [codigo, partes_mensagem[1:], 1, 1] 
-        mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
-        size_bytes = struct.pack('i',len(mensagem_bytes))
-
-        self.rede.enviar_comando(size_bytes, mensagem_bytes)
+            self.rede.enviar_comando(size_bytes, mensagem_bytes)
+        except KeyError:
+            raise ComandoDesconhecido(comando)
 
     def recebe(self): 
         msg_bytes = self.rede.recebe_mensagem()

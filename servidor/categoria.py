@@ -4,13 +4,13 @@ class Categoria:
     _contador_global = 1
 
     def __init__(self, nome):
-        self.id = Categoria._contador_global
+        self.id_categoria = Categoria._contador_global
         self.nome = nome
         self._numero_produtos = 0
         Categoria._contador_global += 1
 
     def obter_id(self): 
-        return self.id
+        return self.id_categoria
     
     def obter_nome(self):
         return self.nome
