@@ -33,6 +33,8 @@ class Loja:
         nome = normalizar_nome(nome)
         if self.obter_id_categoria(nome) is not None:
             raise CategoriaJaExiste(nome)
+        if nome == "":
+            raise NomeCategoriaVazio(nome)
         categoria = Categoria(nome)
         self._categorias[categoria.id_categoria] = categoria
         return categoria
@@ -68,7 +70,8 @@ class Loja:
         nome = normalizar_nome(nome) #normaliza o nome dado para a categoria de forma a evitar erros
         if self.obter_id_categoria(nome) is None:
             raise CategoriaNaoExiste(nome) #lança exceção caso a categoria não exista
-
+        if nome == "":
+            raise NomeCategoriaInvalido(nome)
         for p in self._produtos.values():
             if p._nome_categoria == nome and p.quantidade > 0: #averigua se a categoria possui algum produto com stock/quantidade superior a zero
                 raise CategoriaComProdutos(nome) #lança uma exceção por possuir stock > 0
@@ -90,6 +93,9 @@ class Loja:
 
         if self.obter_id_produto(nome_produto) is not None:
             raise ProdutoJaExiste(nome_produto) #lança uma exceção caso o produto já exista
+
+        if nome_produto == "":
+            raise NomeProdutoInvalido(nome_produto)
 
         if preco <= 0:
             raise PrecoInvalido #lança uma exceção caso o valor do preço intoduzido seja menor ou igual a zero
@@ -153,7 +159,12 @@ class Loja:
         if self.obter_id_cliente(email) is not None:
             #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
             raise EmailJaExiste()
-        
+
+        if email == "" or "@" not in email:
+            raise EmailInvalido()
+        if password == "":
+            raise PasswordInvalida()
+
         nome = normalizar_nome(nome) #normalização do nome do cliente
 
         cliente = Cliente(nome, email, password)
@@ -183,7 +194,7 @@ class Loja:
     #função que retorna um objeto do tipo cliente com base no id
     def obter_cliente_pelo_id(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         return self._clientes[id_cliente] 
 
@@ -200,7 +211,7 @@ class Loja:
         id_p = self.obter_id_produto(nome)
 
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         if id_p is not None: 
             if self._produtos[id_p].quantidade - quantidade >= 0: #verifica stock
@@ -219,7 +230,7 @@ class Loja:
         id_p = self.obter_id_produto(nome) #obtém do id do produto a remover
 
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         if id_p is not None:
             quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome) #vai remover o produto do carrinho do cliente
@@ -233,7 +244,7 @@ class Loja:
     #função que lista o carrinho de um determinado cliente
     def lista_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
 
@@ -251,20 +262,20 @@ class Loja:
     #função que retorna a quantidade de produtos no carrinho de um cliente
     def obter_quantidade_produtos_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         return self._clientes[id_cliente].quantidade_produtos_carrinho()
     
     #função que retorna a quantidade total no carrinho de um cliente
     def obter_quantidade_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         return self._clientes[id_cliente].quantidade_carrinho()
     
     #função que retorna o valor em euros total do carrinho de um cliente
     def obter_valor_total_carrinho(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
         preco = 0.0
@@ -281,11 +292,13 @@ class Loja:
     #função que faz o checkout do carrinho de um cliente e transforma em uma encomenda    
     def checkout_carrinho_cliente(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         if(self._clientes[id_cliente].quantidade_produtos_carrinho() == 0):
-            raise CarrinhoVazio(id_cliente) #lança uma exceção caso o carrinho do cliente esteja vazio
-        
+            raise CarrinhoVazio() #lança uma exceção caso o carrinho do cliente esteja vazio
+        if (self._clientes[id_cliente].quantidade_produtos_carrinho() < 0):
+            raise QuantidadeCarrinhoInvalida()
+
         carrinho = self._clientes[id_cliente].obter_carrinho()
         soma = self.obter_valor_total_carrinho(id_cliente) #calcula o preço total do carrinnho
 
@@ -302,7 +315,7 @@ class Loja:
     #função que lista todas as encomendas de um cliente
     def lista_encomenda(self, id_cliente):
         if int(id_cliente) not in self._clientes.keys():
-            raise ClienteNaoExiste(id_cliente) #exceção caso o cliente não exista
+            raise ClienteNaoExiste() #exceção caso o cliente não exista
     
         encomendas_cliente = [] #lista vazia que vai ser retornada com as encomendas deste cliente
 

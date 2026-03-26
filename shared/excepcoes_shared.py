@@ -43,6 +43,8 @@ class OpCodes:
             "CATEGORIA_JA_EXISTE" : self.CATEGORIA_JA_EXISTE,
             "CATEGORIA_NAO_EXISTE" : self.CATEGORIA_NAO_EXISTE,
             "CATEGORIA_COM_PRODUTOS" : self.CATEGORIA_COM_PRODUTOS,
+            "NOME_CATEGORIA_VAZIO": self.NOME_CATEGORIA_VAZIO,
+            "NOME_CATEGORIA_INVALIDO": self.NOME_CATEGORIA_INVALIDO,
             "PRODUTO_JA_EXISTE" : self.PRODUTO_JA_EXISTE,
             "CATEGORIA_NAO_EXISTE_PRODUTO" : self.CATEGORIA_NAO_EXISTE_PRODUTO,
             "PRECO_INVALIDO" : self.PRECO_INVALIDO,
@@ -60,7 +62,21 @@ class OpCodes:
             "CLIENTE_NAO_EXISTE_CHECKOUT": self.CLIENTE_NAO_EXISTE_CHECKOUT,
             "CARRINHO_VAZIO": self.CARRINHO_VAZIO,
             "FALHA_ENCOMENDA": self.FALHA_ENCOMENDA,
-            "CLIENTE_NAO_EXISTE_ENCOMENDAS": self.CLIENTE_NAO_EXISTE_ENCOMENDAS
+            "CLIENTE_NAO_EXISTE_ENCOMENDAS": self.CLIENTE_NAO_EXISTE_ENCOMENDAS,
+
+            #Código erro genérico
+            "ERRO_GENERICO": self.ERRO_GENERICO,
+            "OP_CODE_INVALIDO": self.OP_CODE_INVALIDO,
+            "MENSAGEM_MAL_FORMADA": self.MENSAGEM_MAL_FORMADA,
+            "NUMERO_ARGUMENTOS_INVALIDO": self.NUMERO_ARGUMENTOS_INVALIDO,
+            "TIPO_ARGUMENTO_INVALIDO": self.TIPO_ARGUMENTO_INVALIDO,
+            "VALOR_ARGUMENTO_INVALIDO": self.VALOR_ARGUMENTO_INVALIDO,
+            "ARGUMENTO_VAZIO": self.ARGUMENTO_VAZIO,
+            "OPERACAO_NAO_AUTORIZADA": self.OPERACAO_NAO_AUTORIZADA,
+            "UTILIZADOR_NAO_AUTENTICADO": self.UTILIZADOR_NAO_AUTENTICADO,
+            "ERRO_INTERNO_SERVIDOR": self.ERRO_INTERNO_SERVIDOR
+
+
         }
 
     # -------------------------
@@ -127,6 +143,9 @@ class OpCodes:
     CATEGORIA_JA_EXISTE = 30110
     CATEGORIA_NAO_EXISTE = 30310
     CATEGORIA_COM_PRODUTOS = 30311
+    NOME_CATEGORIA_VAZIO = 30112
+    #sobre o remover
+    NOME_CATEGORIA_INVALIDO = 30312
 
     PRODUTO_JA_EXISTE = 30410
     CATEGORIA_NAO_EXISTE_PRODUTO = 30411
@@ -172,7 +191,8 @@ class OpCodes:
                 return p
             
     def getCodigoPorComando(self, comando):
-        return self.HANDLERS[comando]
+        if self.HANDLERS[comando]:
+            return self.HANDLERS[comando]
 
 #--------------------------------------------------
 #--------------------------------------------------
@@ -256,6 +276,26 @@ class TipoArgumentoInvalido(ExcepcaoValidacao):
             OpCodes.TIPO_ARGUMENTO_INVALIDO
         )
 
+class NomeProdutoInvalido(ExcepcaoValidacao):
+    def __init__(self, nome):
+        super().__init__(
+            f"O produto {nome} não é válido.",
+            OpCodes.NOME_PRODUTO_INVALIDO
+        )
+
+class NomeCategoriaVazio(ExcepcaoValidacao):
+    def __init__(self, nome):
+        super().__init__(
+            f"A categoria {nome} não é válida, insira um nome.",
+            OpCodes.NOME_CATEGORIA_VAZIO
+        )
+
+class NomeCategoriaInvalido(ExcepcaoValidacao):
+    def __init__(self, nome):
+        super().__init__(
+            f"O nome {nome} não é válido.",
+            OpCodes.NOME_CATEGORIA_INVALIDO
+        )
 
 class ValorArgumentoInvalido(ExcepcaoValidacao):
     def __init__(self, msg="Valor inválido."):
