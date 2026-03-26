@@ -1,5 +1,5 @@
 from cliente.rede import TCPSocketCliente
-from shared.excepcoes_shared import OpCodes
+from shared.excepcoes_shared import OpCodes, ComandoDesconhecido
 
 import struct, pickle #verificar se o pickle vem do stub ou rede
 
