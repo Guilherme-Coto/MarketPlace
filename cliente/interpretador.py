@@ -51,7 +51,7 @@ class Interpretador:
         return f"Produto {resposta[0][0]} criado com sucesso."
 
     def _resposta_lista_produtos(self, resposta):
-        produtos  = resposta[0]
+        produtos  = resposta[0][0]
         quantidade_total_produtos = resposta[1]
         nr_total_produtos = len(produtos) #a partir do tamnaho da lista dos produtos obtem-se o numero total dos produtos
 
@@ -149,6 +149,7 @@ class Interpretador:
             if 30000 <= resposta[0] < 40000:
                 return self._resposta_erro(resposta[1])
             else:
+                print(f"1) {resposta}")
                 output = self.HANDLERS[resposta[0]](resposta[1:]) #vai chamar a função que processa o output
                 return output
         except:
