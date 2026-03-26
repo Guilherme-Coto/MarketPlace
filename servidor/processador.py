@@ -1,15 +1,9 @@
 #Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
 
-from servidor.excepcoes import ExcepcaoComandoInvalido
-from servidor.excepcoes import ExcepcaoComandoDesconhecido
-from servidor.excepcoes import ExcepcaoComandoNumeroArgumentosIncorreto
-from servidor.excepcoes import ExcepcaoSupermercado
-from servidor.excepcoes import ExcepcaoComandoNaoInterpretavel
-from servidor.excepcoes import ExcepcaoComandoVazio
+
 import shlex
 from shared.excepcoes_shared import *
 from shared.excepcoes_shared import ExcepcaoNegocio
-from servidor.loja import Loja
 
 class Processador:
 
