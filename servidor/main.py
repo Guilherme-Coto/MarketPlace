@@ -25,17 +25,26 @@ def main():
     skeleton = Skeleton(ponto_acesso, processador)
     
     socket_servidor = skeleton.sock_server()
-    listen_sockets = [socket_servidor] #socket de escuta
+    listen_sockets = [socket_servidor, sys.stdin] #socket de escuta
 
     
     while True: 
-        ready,_,_ = select(listen_sockets, listen_sockets, listen_sockets)
+        ready,_,_ = select(listen_sockets, [], [])
 
         for fd in ready:
             if fd == socket_servidor:
                 listen_sockets.append(skeleton.accept()) #aceita a ligação
             elif fd == sys.stdin:
-                break
+                comando = sys.stdin.readline().strip().upper()
+                if comando == "EXIT":
+                    print("SERVIDOR> A encerrar...")
+                    for s in listen_sockets:
+                        s.close()
+                    sys.exit(0)
+                elif comando == "RESET":
+                    print("SERVIDOR> A loja fez reset")
+                    skeleton.reset()
+                
             else:
                 print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
                 comando = skeleton.processa(fd) #recebe o pedido e processa-o

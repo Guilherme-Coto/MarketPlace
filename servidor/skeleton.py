@@ -35,7 +35,9 @@ class Skeleton:
         if(self.op_codes.verificarPermissaoComando(comando, mensagem[2])):
             print("Permissão concedida")
         else:
-            print("Permissão negada")
+            erro = OperacaoNaoAutorizada()
+            reposta = [erro.code,[erro.msg]]
+            self.envia(cliente, reposta)
         
 
         #caso seja sobre o carrinho adiciona o id do cliente à mensagem
