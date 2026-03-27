@@ -22,8 +22,8 @@ class Stub:
         partes_mensagem = msg_str.split()
 
         print(f"Enviado: {partes_mensagem}")
-        comando = partes_mensagem[0].upper()
         try:
+            comando = partes_mensagem[0].upper()
             codigo = self.op_codes.getCodigoPorComando(comando)
             #a estrutura da mensagem é:
             # [codigo pedido,[argumentos], id_perfil, id_utilizador]
