@@ -1,6 +1,7 @@
 from servidor.rede import TCPSocketServidor
 from servidor.processador import Processador
 from shared.excepcoes_shared import OpCodes
+
 from servidor.loja import Loja
 import struct, pickle
 
