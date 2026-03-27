@@ -1,6 +1,7 @@
 from servidor.rede import TCPSocketServidor
 from servidor.processador import Processador
 from shared.excepcoes_shared import OpCodes
+
 from servidor.loja import Loja
 import struct, pickle
 
@@ -37,7 +38,10 @@ class Skeleton:
         if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
             print("Permissão concedida")
         else:
-            print("Permissão negada")
+            erro = OperacaoNaoAutorizada()
+            reposta = [erro.code,[erro.msg]]
+            self.envia(cliente, reposta)
+            return True
         
 
         #caso seja sobre o carrinho adiciona o id do cliente à mensagem
