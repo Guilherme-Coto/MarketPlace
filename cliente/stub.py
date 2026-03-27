@@ -1,5 +1,5 @@
 from cliente.rede import TCPSocketCliente
-from shared.excepcoes_shared import OpCodes, ComandoDesconhecido, LigacaoInterrompida
+from shared.excepcoes_shared import OpCodes, ComandoDesconhecido, LigacaoInterrompida, TamanhoMensagemInvalido
 
 import struct, pickle #verificar se o pickle vem do stub ou rede
 
@@ -35,8 +35,9 @@ class Stub:
         except KeyError:
             raise ComandoDesconhecido(comando)
         except BrokenPipeError:
-            self.close()
             raise LigacaoInterrompida()
+        except IndexError:
+            raise TamanhoMensagemInvalido()
 
     def recebe(self): 
         msg_bytes = self.rede.recebe_mensagem()
