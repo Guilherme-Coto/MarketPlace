@@ -69,6 +69,7 @@ class OpCodes:
             "ERRO_GENERICO": self.ERRO_GENERICO,
             "OP_CODE_INVALIDO": self.OP_CODE_INVALIDO,
             "MENSAGEM_MAL_FORMADA": self.MENSAGEM_MAL_FORMADA,
+            "TAMANHO_MENSAGEM_INVALIDO": self.TAMANHO_MENSAGEM_INVALIDO,
             "LIGACAO_INTERROMPIDA": self.LIGACAO_INTERROMPIDA,
             "NUMERO_ARGUMENTOS_INVALIDO": self.NUMERO_ARGUMENTOS_INVALIDO,
             "TIPO_ARGUMENTO_INVALIDO": self.TIPO_ARGUMENTO_INVALIDO,
@@ -129,6 +130,7 @@ class OpCodes:
     ERRO_GENERICO = 39900
     OP_CODE_INVALIDO = 39901
     MENSAGEM_MAL_FORMADA = 39902
+    TAMANHO_MENSAGEM_INVALIDO = 39910
     LIGACAO_INTERROMPIDA = 39912
     NUMERO_ARGUMENTOS_INVALIDO = 39914
     TIPO_ARGUMENTO_INVALIDO = 39915
@@ -467,4 +469,11 @@ class LigacaoInterrompida(ExcepcaoInterna):
         super().__init__(
             "Ligação interrompida inesperadamente.",
             OpCodes.LIGACAO_INTERROMPIDA
+        )
+    
+class TamanhoMensagemInvalido(ExcepcaoInterna):
+    def __init__(self):
+        super().__init__(
+            "Tamanho da mensagem inválido.",
+            OpCodes.TAMANHO_MENSAGEM_INVALIDO
         )
