@@ -33,7 +33,9 @@ class Skeleton:
         pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
         comando = str(pedido) #converte para string
 
-        if(self.op_codes.verificarPermissaoComando(comando, mensagem[2])):
+        print(f"Permissão: {mensagem[2]}")
+
+        if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
             print("Permissão concedida")
         else:
             erro = OperacaoNaoAutorizada()
