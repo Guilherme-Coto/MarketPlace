@@ -69,6 +69,7 @@ class OpCodes:
             "ERRO_GENERICO": self.ERRO_GENERICO,
             "OP_CODE_INVALIDO": self.OP_CODE_INVALIDO,
             "MENSAGEM_MAL_FORMADA": self.MENSAGEM_MAL_FORMADA,
+            "LIGACAO_INTERROMPIDA": self.LIGACAO_INTERROMPIDA
             "NUMERO_ARGUMENTOS_INVALIDO": self.NUMERO_ARGUMENTOS_INVALIDO,
             "TIPO_ARGUMENTO_INVALIDO": self.TIPO_ARGUMENTO_INVALIDO,
             "VALOR_ARGUMENTO_INVALIDO": self.VALOR_ARGUMENTO_INVALIDO,
@@ -128,6 +129,7 @@ class OpCodes:
     ERRO_GENERICO = 39900
     OP_CODE_INVALIDO = 39901
     MENSAGEM_MAL_FORMADA = 39902
+    LIGACAO_INTERROMPIDA = 39912
     NUMERO_ARGUMENTOS_INVALIDO = 39914
     TIPO_ARGUMENTO_INVALIDO = 39915
     VALOR_ARGUMENTO_INVALIDO = 39916
@@ -458,4 +460,11 @@ class UtilizadorNaoAutenticado(ExcepcaoInterna):
         super().__init__(
             "Utilizador não autenticado.",
             OpCodes.UTILIZADOR_NAO_AUTENTICADO
+        )
+    
+class LigacaoInterrompida(ExcepcaoInterna):
+    def __init__(self):
+        super().__init__(
+            "Ligação interrompida inesperadamente.",
+            OpCodes.LIGACAO_INTERROMPIDA
         )

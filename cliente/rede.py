@@ -2,6 +2,7 @@
 
 import socket, struct, pickle #o pickle é para depois
 from shared.socket_utilities import PontoAcesso
+from shared.excepcoes_shared import LigacaoInterrompida
 
 
 class TCPSocketCliente:
@@ -21,8 +22,11 @@ class TCPSocketCliente:
         self.sock.connect((self.ponto_acesso.endereco_ip, int(self.ponto_acesso.porto)))
 
     def enviar_comando(self, size_bytes, msg_bytes):
-        self.sock.sendall(size_bytes) #envia o tamanho da mensagem
-        self.sock.sendall(msg_bytes) #envia a mensagem toda
+        try:
+            self.sock.sendall(size_bytes) #envia o tamanho da mensagem
+            self.sock.sendall(msg_bytes) #envia a mensagem toda
+        except BrokenPipeError:
+            raise LigacaoInterrompida()
 
     def recebe_mensagem(self):
         mensagem_tamanho = self.sock.recv(4) #recebe um inteiro com o tamanho a le
