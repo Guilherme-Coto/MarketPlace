@@ -4,7 +4,7 @@ from sys import argv
 import sys
 from  shared.socket_utilities import PontoAcesso
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
-from shared.excepcoes_shared import ComandoDesconhecido, LigacaoInterrompida, TamanhoMensagemInvalido
+from shared.excepcoes_shared import ComandoDesconhecido, LigacaoInterrompida, TamanhoMensagemInvalido, SerilizacaoInvalida, DesserializacaoInvalida
 from cliente.stub import Stub
 from cliente.interpretador import Interpretador
 
@@ -43,6 +43,10 @@ def main():
             print("CLIENTE>", e.msg)
             sys.exit(1)
         except TamanhoMensagemInvalido as e:
+            print("CLIENTE>", e.msg)
+        except SerilizacaoInvalida as e:
+            print("CLIENTE>", e.msg)
+        except DesserializacaoInvalida as e:
             print("CLIENTE>", e.msg)
     
     stub.close()

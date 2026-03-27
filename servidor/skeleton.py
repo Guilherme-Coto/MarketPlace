@@ -1,7 +1,7 @@
 from servidor.rede import TCPSocketServidor
 from servidor.processador import Processador
 from shared.excepcoes_shared import OpCodes
-from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado
+from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado, SerilizacaoInvalida, DesserializacaoInvalida
 from servidor.loja import Loja
 import struct, pickle
 
@@ -26,24 +26,29 @@ class Skeleton:
         #Senão tiver recebido nada
         if not msg_bytes:
             return False
+        try:
+            mensagem = pickle.loads(msg_bytes) #descompacta a mensagem
+            print("Recebi \'" + str(mensagem) + "\'")
 
-        mensagem = pickle.loads(msg_bytes) #descompacta a mensagem
-        print("Recebi \'" + str(mensagem) + "\'")
+            pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
+            comando = str(pedido) #converte para string
 
-        pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
-        comando = str(pedido) #converte para string
+            print(f"Permissão: {mensagem[2]}")
 
-        print(f"Permissão: {mensagem[2]}")
-
-        if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
-            print("Permissão concedida")
-        elif mensagem[2] == 0:
-            erro = UtilizadorNaoAutenticado()
-            reposta = [erro.code,[erro.msg]]
-            self.envia(cliente, reposta)
-            return True
-        else:
-            erro = OperacaoNaoAutorizada()
+            if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
+                print("Permissão concedida")
+            elif mensagem[2] == 0:
+                erro = UtilizadorNaoAutenticado()
+                reposta = [erro.code,[erro.msg]]
+                self.envia(cliente, reposta)
+                return True
+            else:
+                erro = OperacaoNaoAutorizada()
+                reposta = [erro.code,[erro.msg]]
+                self.envia(cliente, reposta)
+                return True
+        except TypeError:
+            erro = DesserializacaoInvalida()
             reposta = [erro.code,[erro.msg]]
             self.envia(cliente, reposta)
             return True
@@ -61,11 +66,17 @@ class Skeleton:
 
         return True
 
-    def envia(self, cliente, resposta): 
-        mensagem_bytes = pickle.dumps(resposta,protocol=pickle.HIGHEST_PROTOCOL)
-        size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
-        
-        self.rede.enviar_resposta(cliente,size_bytes,mensagem_bytes)
+    def envia(self, cliente, resposta):
+        try: 
+            mensagem_bytes = pickle.dumps(resposta,protocol=pickle.HIGHEST_PROTOCOL)
+            size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
+            self.rede.enviar_resposta(cliente,size_bytes,mensagem_bytes)
+        except AttributeError:
+            erro = SerilizacaoInvalida()
+            reposta = [erro.code,[erro.msg]]
+            mensagem_bytes = pickle.dumps(reposta,protocol=pickle.HIGHEST_PROTOCOL)
+            size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
+            self.rede.enviar_resposta(cliente,size_bytes,mensagem_bytes)
 
     def close(self): 
         self.rede.close_socket()
