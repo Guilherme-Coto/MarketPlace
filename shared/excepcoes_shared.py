@@ -69,6 +69,8 @@ class OpCodes:
             "ERRO_GENERICO": self.ERRO_GENERICO,
             "OP_CODE_INVALIDO": self.OP_CODE_INVALIDO,
             "MENSAGEM_MAL_FORMADA": self.MENSAGEM_MAL_FORMADA,
+            "SERILIZACAO_INVALIDA": self.SERILIZACAO_INVALIDA,
+            "DESSERIALIZACAO_INVALIDA": self.DESSERIALIZACAO_INVALIDA,
             "TAMANHO_MENSAGEM_INVALIDO": self.TAMANHO_MENSAGEM_INVALIDO,
             "LIGACAO_INTERROMPIDA": self.LIGACAO_INTERROMPIDA,
             "NUMERO_ARGUMENTOS_INVALIDO": self.NUMERO_ARGUMENTOS_INVALIDO,
@@ -130,6 +132,8 @@ class OpCodes:
     ERRO_GENERICO = 39900
     OP_CODE_INVALIDO = 39901
     MENSAGEM_MAL_FORMADA = 39902
+    SERILIZACAO_INVALIDA = 39908
+    DESSERIALIZACAO_INVALIDA = 39909
     TAMANHO_MENSAGEM_INVALIDO = 39910
     LIGACAO_INTERROMPIDA = 39912
     NUMERO_ARGUMENTOS_INVALIDO = 39914
@@ -476,4 +480,18 @@ class TamanhoMensagemInvalido(ExcepcaoInterna):
         super().__init__(
             "Tamanho da mensagem inválido.",
             OpCodes.TAMANHO_MENSAGEM_INVALIDO
+        )
+
+class SerilizacaoInvalida(ExcepcaoInterna):
+    def __init__(self):
+        super().__init__(
+            "Serilização de dados inválida",
+            OpCodes.SERILIZACAO_INVALIDA
+        )
+
+class DesserializacaoInvalida(ExcepcaoInterna):
+    def __init__(self):
+        super().__init__(
+            "Desserialização de dados recebidos inválida",
+            OpCodes.DESSERIALIZACAO_INVALIDA
         )
