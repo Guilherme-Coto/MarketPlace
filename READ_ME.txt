@@ -92,6 +92,7 @@ sucesso.
 
 --------------------
 
-(por um exit no servidor e reset)
-2) Perguntar do reset
-3) Perguntar da autenticacao(como é suposto implementar o sistema de pessoas)
+Coisas a perguntar à stora:
+1-ID PERFIL E ID UTILIZADOR ERROS
+2-PEDIDO NAO E LISTA
+3-ARGUMENTOS_NAO_SAO_LISTA
