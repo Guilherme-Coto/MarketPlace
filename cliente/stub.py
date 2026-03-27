@@ -35,6 +35,7 @@ class Stub:
         except KeyError:
             raise ComandoDesconhecido(comando)
         except BrokenPipeError:
+            self.close()
             raise LigacaoInterrompida()
 
     def recebe(self): 
