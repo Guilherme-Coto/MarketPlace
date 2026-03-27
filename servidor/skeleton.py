@@ -1,7 +1,7 @@
 from servidor.rede import TCPSocketServidor
 from servidor.processador import Processador
 from shared.excepcoes_shared import OpCodes
-from shared.excepcoes_shared import OperacaoNaoAutorizada
+from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado
 from servidor.loja import Loja
 import struct, pickle
 
@@ -37,6 +37,11 @@ class Skeleton:
 
         if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
             print("Permissão concedida")
+        elif mensagem[2] == 0:
+            erro = UtilizadorNaoAutenticado()
+            reposta = [erro.code,[erro.msg]]
+            self.envia(cliente, reposta)
+            return True
         else:
             erro = OperacaoNaoAutorizada()
             reposta = [erro.code,[erro.msg]]
