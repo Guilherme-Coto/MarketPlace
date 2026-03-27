@@ -11,7 +11,7 @@ from cliente.interpretador import Interpretador
 
 def main():
     if len(argv) != 4:
-        print("CLIENTE> Uso: python -m cliente.main <porto> <id_utilizador> <id_perfil>")
+        print("CLIENTE> Uso: python -m cliente.main <porto> <id_perfil> <id_utilizador>")
         sys.exit(1)
 
     try: 
@@ -26,7 +26,7 @@ def main():
     # TODO: chama funcoes no cliente para contactar o servidor e enviar mensagens
     #cliente = TCPSocketCliente(ponto_acesso)
     
-    stub = Stub(ponto_acesso, argv[2], argv[3])
+    stub = Stub(ponto_acesso, int(argv[2]), int(argv[3]))
     intrepertador = Interpretador()
 
     while True:

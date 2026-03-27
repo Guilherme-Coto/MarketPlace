@@ -194,10 +194,7 @@ class OpCodes:
             return self.HANDLERS[comando]
 
     def verificarPermissaoComando(self, comando, id_perfil):
-        print(self.HANDLERS[comando])
-        if id_perfil in self.HANDLERS[comando][1]:
-            return True
-        return False
+        return id_perfil in self.HANDLERS[comando][1]
 
 #--------------------------------------------------
 #--------------------------------------------------

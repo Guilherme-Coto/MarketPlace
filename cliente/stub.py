@@ -5,13 +5,13 @@ import struct, pickle #verificar se o pickle vem do stub ou rede
 
 class Stub:
 
-    def __init__(self, ponto_acesso, id_utilizador, id_perfil):
+    def __init__(self, ponto_acesso, id_perfil, id_utilizador):
         self.rede = TCPSocketCliente(ponto_acesso)
         self.rede.criar_socket_cliente()
         self.op_codes = OpCodes()
         self.id_cliente = 0
-        self.id_utilizador = id_utilizador
         self.id_perfil = id_perfil
+        self.id_utilizador = id_utilizador
 
     def processa(self, msg_str):
         self.envia(msg_str)
@@ -27,7 +27,7 @@ class Stub:
             codigo = self.op_codes.getCodigoPorComando(comando)
             #a estrutura da mensagem é:
             # [codigo pedido,[argumentos], id_perfil, id_utilizador]
-            mensagem = [codigo, partes_mensagem[1:], 1, 1]
+            mensagem = [codigo, partes_mensagem[1:], self.id_perfil, self.id_utilizador]
             mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
             size_bytes = struct.pack('i',len(mensagem_bytes))
 
