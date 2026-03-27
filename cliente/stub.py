@@ -44,7 +44,7 @@ class Stub:
     def recebe(self): 
         try: 
             msg_bytes = self.rede.recebe_mensagem()
-            resposta = pickle.loads(4)
+            resposta = pickle.loads(msg_bytes)
             return resposta
         except TypeError:
             raise DesserializacaoInvalida()
