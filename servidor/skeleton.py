@@ -39,6 +39,7 @@ class Skeleton:
             erro = OperacaoNaoAutorizada()
             reposta = [erro.code,[erro.msg]]
             self.envia(cliente, reposta)
+            return True
         
 
         #caso seja sobre o carrinho adiciona o id do cliente à mensagem
