@@ -37,7 +37,7 @@ class Skeleton:
 
             if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
                 print("Permissão concedida")
-            elif mensagem[2] == 0:
+            elif (mensagem[2] == 0 and not self.op_codes.verificarPermissaoComando(comando, 3)) or (mensagem[2] == 0 and comando == "LISTA_ENCOMENDAS"):
                 erro = UtilizadorNaoAutenticado()
                 reposta = [erro.code,[erro.msg]]
                 self.envia(cliente, reposta)
