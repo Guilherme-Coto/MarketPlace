@@ -9,7 +9,6 @@ class Stub:
         self.rede = TCPSocketCliente(ponto_acesso)
         self.rede.criar_socket_cliente()
         self.op_codes = OpCodes()
-        self.id_cliente = 0
         self.id_perfil = id_perfil
         self.id_utilizador = id_utilizador
 
