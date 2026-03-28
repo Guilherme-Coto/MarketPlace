@@ -56,7 +56,7 @@ class Skeleton:
 
         #caso seja sobre o carrinho adiciona o id do cliente à mensagem
         if(comando.split("_")[-1] == "CARRINHO"):
-            comando += f" {mensagem[2]}" 
+            comando += f" {mensagem[3]}" 
 
         for arg in mensagem[1]: #vai percorrer a lista de argumentos
             comando += f" {arg}"    

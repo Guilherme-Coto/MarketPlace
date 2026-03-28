@@ -129,7 +129,7 @@ python -m cliente.main 8000 2 3
 Terminal Administrador
 python -m cliente.main 8000 3 4
 
-3. Testes da aplicação
+3. Testes da aplicação - Comandos
 
 3.1. Criar Categoria
     3.1.1. Com um administrador
@@ -286,8 +286,59 @@ Resposta: ClIENTE>: Produto Alface adicionado com sucesso ao carrinho.
         Resposta: ClIENTE>: Operação não autorizada.
 
 3.14. Lista Encomendas
-    3.13.1 Com um perfil autenticado(Ex: Administrador)
-        Comando: LISTA_ENCOMENDAS 5
+    3.14.1. Com um perfil autenticado(Ex: Administrador)
+        Comando: LISTA_ENCOMENDAS 2
+        Resposta: ClIENTE>: 
+        Cliente: Registado registado@gmail.com
+        Total Encomendas: 1
+        Total Produtos: 2
+        Total Preço: 547.0
+        Categoria Top: Legumes
+
+        ID Encomenda: 1
+        Data Encomenda: 2026-03-28 20:15:39
+        Total Produtos: 2
+        Total Quantidade: 300
+        Total Preço: 547.00 euros
+
+        1 - Abacate (Frutas, 1.99 euros, 50 unidades);
+        3 - Alface (Legumes, 1.79 euros, 250 unidades);
+    3.14.2. Com o cliente anónimo
+        Comando: LISTA_ENCOMENDAS 2
+        Resultado: ClIENTE>: Utilizador não autenticado. 
+
+3.15. Estado final dos testes 
+
+Depois de todos estes testes o estado final do sistema foi o seguinte:
+
+Comando: LISTA_CATEGORIAS
+Resultado: ClIENTE>: 
+Total Categorias: 2 
+Total Produtos: 3
+
+1 - Frutas (2 produtos);
+2 - Legumes (1 produtos);
+Comando: LISTA_PRODUTOS
+Resultado:
+ClIENTE>: 
+Total Produtos: 3
+Total Quantidade: 900
+
+1 - Abacate (Frutas, 1.99 euros, 50 unidades);
+2 - Morangos (Frutas, 3.99 euros, 350 unidades);
+3 - Alface (Legumes, 1.79 euros, 500 unidades);
+Comando: LISTA_CLIENTES
+Resultado: 
+ClIENTE>: Total Clientes: 5
+
+1 - Anonimo (anonimo@gmail.com);
+2 - Registado (registado@gmail.com);
+3 - Funcionário (funcionario@gmail.com);
+4 - Administrador (administrador@gmail.com);
+5 - Clientexpto (clientexpto@gmail.com);
+
+4. Testes da aplicação - Erros
+
 
 ----------------------------------
 Coisas a perguntar à stora:

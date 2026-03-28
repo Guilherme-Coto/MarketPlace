@@ -370,6 +370,7 @@ class Loja:
         
         for e in encomendas_clientes:
             for p in e.produtos_da_encomenda():
+                print(f"Produto Categoria: {p.obter_categoria()}\nQuantidade: {p.obter_categoria()}")
                 #caso não esteja ainda na lista de categorias cria uma nova entrada
                 if p.obter_categoria() not in lista_categorias.keys():
                     lista_categorias[p.obter_categoria()] = p.obter_quantidade()
