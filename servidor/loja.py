@@ -236,7 +236,7 @@ class Loja:
         if id_p is not None:
             quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome) #vai remover o produto do carrinho do cliente
             if(quantidade == 0): #caso a função retorne 0 é porque não conseguiu remover nada do carrinho 
-                raise ProdutoNaoNoCarrinho(nome) #lança uma exceção de produto não encontrado no carrinho
+                raise ProdutoNaoNoCarrinho() #lança uma exceção de produto não encontrado no carrinho
             self._produtos[id_p].quantidade += quantidade    
             return nome 
         else:
