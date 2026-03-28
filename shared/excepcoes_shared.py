@@ -69,6 +69,7 @@ class OpCodes:
             "ERRO_GENERICO": self.ERRO_GENERICO,
             "OP_CODE_INVALIDO": self.OP_CODE_INVALIDO,
             "MENSAGEM_MAL_FORMADA": self.MENSAGEM_MAL_FORMADA,
+            "PERFIL_INVALDIO": self.PERFIL_INVALDIO,
             "SERILIZACAO_INVALIDA": self.SERILIZACAO_INVALIDA,
             "DESSERIALIZACAO_INVALIDA": self.DESSERIALIZACAO_INVALIDA,
             "TAMANHO_MENSAGEM_INVALIDO": self.TAMANHO_MENSAGEM_INVALIDO,
@@ -132,6 +133,7 @@ class OpCodes:
     ERRO_GENERICO = 39900
     OP_CODE_INVALIDO = 39901
     MENSAGEM_MAL_FORMADA = 39902
+    PERFIL_INVALDIO = 39906
     SERILIZACAO_INVALIDA = 39908
     DESSERIALIZACAO_INVALIDA = 39909
     TAMANHO_MENSAGEM_INVALIDO = 39910
@@ -187,6 +189,9 @@ class OpCodes:
     FALHA_ENCOMENDA = 31312
 
     CLIENTE_NAO_EXISTE_ENCOMENDAS = 31410
+
+    #Dicionário de erros, para facilitar o raise
+
     
     #-------------------------------------
     # Funções auxiliares
@@ -494,4 +499,11 @@ class DesserializacaoInvalida(ExcepcaoInterna):
         super().__init__(
             "Desserialização de dados recebidos inválida",
             OpCodes.DESSERIALIZACAO_INVALIDA
+        )
+
+class PerfilInvalido(ExcepcaoInterna):
+    def __init__(self, id_perfil):
+        super().__init__(
+            f"O id {id_perfil} de perfil não é válido.",
+            OpCodes.PERFIL_INVALDIO
         )

@@ -4,7 +4,7 @@ from sys import argv
 import sys
 from  shared.socket_utilities import PontoAcesso
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
-from shared.excepcoes_shared import ComandoDesconhecido, LigacaoInterrompida, TamanhoMensagemInvalido, SerilizacaoInvalida, DesserializacaoInvalida
+from shared.excepcoes_shared import ComandoDesconhecido, LigacaoInterrompida, TamanhoMensagemInvalido, SerilizacaoInvalida, DesserializacaoInvalida, PerfilInvalido
 from cliente.stub import Stub
 from cliente.interpretador import Interpretador
 
@@ -29,6 +29,11 @@ def main():
     intrepertador = Interpretador()
 
     while True:
+        if int(argv[3]) is None or not (0 <= int(argv[3]) <= 3):
+                erro = PerfilInvalido(argv[2])
+                print("CLIENTE>", erro.msg)
+                sys.exit(1)
+                
         comando = input("CLIENTE> Escreva mensagem>")
 
         if comando.strip().upper()== "exit":
