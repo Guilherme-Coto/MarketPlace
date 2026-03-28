@@ -77,6 +77,12 @@ class Loja:
             if p._nome_categoria == nome and p.quantidade > 0: #averigua se a categoria possui algum produto com stock/quantidade superior a zero
                 raise CategoriaComProdutos(nome) #lança uma exceção por possuir stock > 0
         self._categorias.pop(self.obter_id_categoria(nome)) #remove a categoria do dicionário de categorias existente
+        produtos_a_remover = []
+        for c in self._produtos.values():
+            if c._nome_categoria == nome:
+                produtos_a_remover.append(c.id_produto)
+        for id in produtos_a_remover:
+            self._produtos.pop(id)
         return nome
     
     #------------------------------
