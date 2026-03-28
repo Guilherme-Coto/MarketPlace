@@ -99,3 +99,4 @@ Coisas a perguntar à stora:
 4-TIMEOUT
 5-ARGUMENTO_OBRIGATORIO_EM_FALTA
 6-ERRO_INTERNO_SERVIDOR
+7-Prioridades de erros
