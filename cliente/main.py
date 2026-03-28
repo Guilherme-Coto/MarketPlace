@@ -29,7 +29,7 @@ def main():
     intrepertador = Interpretador()
 
     while True:
-        if int(argv[3]) is None or not (0 <= int(argv[3]) <= 3):
+        if int(argv[2]) is None or not (0 <= int(argv[2]) <= 3):
                 erro = PerfilInvalido(argv[2])
                 print("CLIENTE>", erro.msg)
                 sys.exit(1)
