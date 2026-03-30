@@ -75,6 +75,7 @@ class OpCodes:
             "DESSERIALIZACAO_INVALIDA": self.DESSERIALIZACAO_INVALIDA,
             "TAMANHO_MENSAGEM_INVALIDO": self.TAMANHO_MENSAGEM_INVALIDO,
             "LIGACAO_INTERROMPIDA": self.LIGACAO_INTERROMPIDA,
+            "TIMEOUT_COMUNICACAO": self.TIMEOUT_COMUNICACAO,
             "NUMERO_ARGUMENTOS_INVALIDO": self.NUMERO_ARGUMENTOS_INVALIDO,
             "TIPO_ARGUMENTO_INVALIDO": self.TIPO_ARGUMENTO_INVALIDO,
             "VALOR_ARGUMENTO_INVALIDO": self.VALOR_ARGUMENTO_INVALIDO,
@@ -139,6 +140,7 @@ class OpCodes:
     DESSERIALIZACAO_INVALIDA = 39909
     TAMANHO_MENSAGEM_INVALIDO = 39910
     LIGACAO_INTERROMPIDA = 39912
+    TIMEOUT_COMUNICACAO = 39913
     NUMERO_ARGUMENTOS_INVALIDO = 39914
     TIPO_ARGUMENTO_INVALIDO = 39915
     VALOR_ARGUMENTO_INVALIDO = 39916
@@ -539,4 +541,11 @@ class PerfilInvalido(ExcepcaoInterna):
             f"O id {id_perfil} de perfil não é válido.",
             OpCodes.PERFIL_INVALDIO,
             [id_perfil]
+        )
+
+class TimeoutComunicacao(ExcepcaoInterna):
+    def __init__(self, *args):
+        super().__init__(
+            "Tempo de execução excedido",
+            OpCodes.TIMEOUT_COMUNICACAO
         )

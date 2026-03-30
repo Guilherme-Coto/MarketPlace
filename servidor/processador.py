@@ -242,3 +242,6 @@ class Processador:
             return resultado
         except (ExcepcaoNegocio, ExcepcaoValidacao,ExcepcaoComando)  as e:
             return [e.code, e.dados]
+        except Exception:
+            erro = ErroInterno()
+            return [erro.code, erro.dados]
