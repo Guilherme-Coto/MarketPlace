@@ -92,7 +92,16 @@ class Processador:
 
     def _cmd_cria_produto(self, args, loja):
         self._validar_n_args(args, 4)
-        nome_produto, nome_categoria, preco, quantidade = args[0], args[1], float(args[2]), int(args[3])
+        try:   
+            preco = float(args[2]) 
+        except ValueError:
+            raise TipoArgumentoInvalido(args[2])
+        try:
+            quantidade = int(args[3])
+        except ValueError:
+            raise TipoArgumentoInvalido(args[3])
+
+        nome_produto, nome_categoria, preco, quantidade = args[0], args[1], preco, quantidade
         cria_produto = loja.criar_produto(nome_produto, nome_categoria, preco, quantidade) #obtem dados da Loja (Lógica de Negócio)
         return [20400, [cria_produto]]
     
@@ -104,14 +113,23 @@ class Processador:
         
     def _cmd_aumenta_stock(self, args, loja):
         self._validar_n_args(args, 2)
-        nome_produto , delta_quantidade= args[0], int(args[1])
+        try:   
+            delta_quantidade = int(args[1]) 
+        except ValueError:
+            raise TipoArgumentoInvalido(args[1])
+        nome_produto , delta_quantidade = args[0], delta_quantidade
 
         produto = loja.aumentar_stock(nome_produto, delta_quantidade) #obtem dados da Loja (Lógica de Negócio)
         return [20600, [produto], delta_quantidade]
 
     def _cmd_atualiza_preco(self, args, loja):
         self._validar_n_args(args, 2)
-        nome_produto, novo_preco= args[0], float(args[1])
+        try:   
+            novo_preco = float(args[1]) 
+        except ValueError:
+            raise TipoArgumentoInvalido(args[1])
+        
+        nome_produto, novo_preco = args[0], novo_preco
         produto = loja.atualizar_preco(nome_produto, novo_preco) #obtem dados da Loja (Lógica de Negócio)
         return [20700, [produto], novo_preco]
     
@@ -127,7 +145,16 @@ class Processador:
 
     def _cmd_adiciona_produto_carrinho(self, args, loja):
         self._validar_n_args(args, 3)
-        nome = loja.adicionar_produto_carrinho(args[0], args[1], int(args[2])) #se receber o nome é porque a função concluiu com sucesso
+        try: 
+            id_cliente = args[0]
+        except ValueError:
+            raise TipoArgumentoInvalido(args[0])
+        try:   
+            quantidade = int(args[2]) 
+        except ValueError:
+            raise TipoArgumentoInvalido(args[2])
+        
+        nome = loja.adicionar_produto_carrinho(id_cliente, args[1], quantidade) #se receber o nome é porque a função concluiu com sucesso
         return [21000, [nome]]
 
     def _cmd_remove_produto_carrinho(self, args, loja):
