@@ -132,36 +132,58 @@ class Processador:
 
     def _cmd_remove_produto_carrinho(self, args, loja):
         self._validar_n_args(args, 2)
-        nome = loja.remover_produto_carrinho(args[0], args[1]) #se receber o nome é porque a função concluiu com sucesso
+        try:
+            id_cliente = int(args[0])
+        except:
+            return TipoArgumentoInvalido(id_cliente)
+        
+        nome = loja.remover_produto_carrinho(id_cliente, args[1]) #se receber o nome é porque a função concluiu com sucesso
         return [21100, [nome]]
 
     def _cmd_lista_carrinho(self, args, loja):
         self._validar_n_args(args, 1)
-        nr_total_produtos = loja.obter_quantidade_produtos_carrinho(int(args[0]))
+        
+        try:
+            id_cliente = int(args[0])
+        except ValueError:
+            return TipoArgumentoInvalido(id_cliente)
+        
+        nr_total_produtos = loja.obter_quantidade_produtos_carrinho(id_cliente)
 
         if(nr_total_produtos == 0): #caso tenha 0 produtos no carrinho
             return "Carrinho vazio."
         
-        nr_quantidade_total = loja.obter_quantidade_carrinho(int(args[0]))
-        carrinho = loja.lista_carrinho(int(args[0]))
-        preco_total = loja.obter_valor_total_carrinho(int(args[0]))
+        nr_quantidade_total = loja.obter_quantidade_carrinho(id_cliente)
+        carrinho = loja.lista_carrinho(id_cliente)
+        preco_total = loja.obter_valor_total_carrinho(id_cliente)
 
         return [21200, [carrinho], nr_total_produtos, nr_quantidade_total, preco_total]
 
     def _cmd_checkout(self, args, loja):
         self._validar_n_args(args, 1)
-        loja.checkout_carrinho_cliente(int(args[0]))
+        try:
+            id_cliente = int(args[0])
+        except ValueError:
+            return TipoArgumentoInvalido(id_cliente)
+        
+        loja.checkout_carrinho_cliente(id_cliente)
         return [21300, []]
 
     def _cmd_lista_encomenda(self, args, loja):
         self._validar_n_args(args, 1)
-        encomendas = loja.lista_encomenda(int(args[0]))
-        cliente = loja.obter_cliente_pelo_id(int(args[0]))
-        categorias_top = loja.categoria_top_encomendas_cliente(int(args[0]))
+       
+        try:
+            id_cliente = int(args[0])
+        except ValueError:
+            return TipoArgumentoInvalido(id_cliente)
 
-        total_produtos = loja.total_produtos_encomendas_cliente(int(args[0]))
-        total_preco = loja.total_preco_encomendas_cliente(int(args[0]))
-        
+        encomendas = loja.lista_encomenda(id_cliente)
+        cliente = loja.obter_cliente_pelo_id(id_cliente)
+        categorias_top = loja.categoria_top_encomendas_cliente(id_cliente)
+
+        total_produtos = loja.total_produtos_encomendas_cliente(id_cliente)
+        total_preco = loja.total_preco_encomendas_cliente(id_cliente)
+
         encomendas_ret = [] #lista das encomendas a retornar
 
         for e in encomendas:

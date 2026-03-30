@@ -217,13 +217,13 @@ class Loja:
             raise QuantidadeInvalida(quantidade) #lança uma exceção se a quantidade for inválida
         id_p = self.obter_id_produto(nome)
 
-        if int(id_cliente) not in self._clientes.keys():
+        if id_cliente not in self._clientes.keys():
             raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         if id_p is not None: 
             if self._produtos[id_p].quantidade - quantidade >= 0: #verifica stock
                 self._produtos[id_p].quantidade -= quantidade
-                self._clientes[int(id_cliente)].adiciona_produto_carrinho(nome, quantidade)
+                self._clientes[id_cliente].adiciona_produto_carrinho(nome, quantidade)
                 return nome
             else: 
                 raise StockInsuficiente(quantidade) #lança uma exceção caso o stock deste produto esteja indisponível
@@ -236,11 +236,11 @@ class Loja:
         
         id_p = self.obter_id_produto(nome) #obtém do id do produto a remover
 
-        if int(id_cliente) not in self._clientes.keys():
+        if id_cliente not in self._clientes.keys():
             raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         if id_p is not None:
-            quantidade = self._clientes[int(id_cliente)].remover_produto_carrinho(nome) #vai remover o produto do carrinho do cliente
+            quantidade = self._clientes[id_cliente].remover_produto_carrinho(nome) #vai remover o produto do carrinho do cliente
             if(quantidade == 0): #caso a função retorne 0 é porque não conseguiu remover nada do carrinho 
                 raise ProdutoNaoNoCarrinho() #lança uma exceção de produto não encontrado no carrinho
             self._produtos[id_p].quantidade += quantidade    
@@ -250,7 +250,7 @@ class Loja:
     
     #função que lista o carrinho de um determinado cliente
     def lista_carrinho(self, id_cliente):
-        if int(id_cliente) not in self._clientes.keys():
+        if id_cliente not in self._clientes.keys():
             raise ClienteNaoExiste() #exceção caso o cliente não exista
         
         carrinho = self._clientes[id_cliente].obter_carrinho()
