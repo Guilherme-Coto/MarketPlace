@@ -380,10 +380,6 @@ ClIENTE>: Total Clientes: 5
 ----------------------------------
 Coisas a perguntar à stora:
 1-ID PERFIL E ID UTILIZADOR ERROS
-2-PEDIDO NAO E LISTA
-3-ARGUMENTOS_NAO_SAO_LISTA
-4-TIMEOUT
-5-ARGUMENTO_OBRIGATORIO_EM_FALTA
-6-ERRO_INTERNO_SERVIDOR
-7-Prioridades de erros
+2-PEDIDO NAO E LISTA  
+6-ERRO_INTERNO_SERVIDOR (modulo nao implementado)
 -----------------------------------
