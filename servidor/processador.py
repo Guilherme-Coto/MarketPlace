@@ -146,7 +146,7 @@ class Processador:
     def _cmd_adiciona_produto_carrinho(self, args, loja):
         self._validar_n_args(args, 3)
         try: 
-            id_cliente = args[0]
+            id_cliente = int(args[0])
         except ValueError:
             raise TipoArgumentoInvalido(args[0])
         try:   
