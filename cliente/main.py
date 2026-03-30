@@ -42,8 +42,10 @@ def main():
             resposta = stub.processa(comando)
             output = intrepertador.recebe_resposta(resposta)
             print('ClIENTE>: %s' % output )
-        except (ComandoDesconhecido, TamanhoMensagemInvalido, SerilizacaoInvalida, DesserializacaoInvalida ) as e:
-            print("CLIENTE>", e.msg)
+        except TimeoutError:
+            erro = TimeoutComunicacao()
+            print("CLIENTE>", erro.msg)
+            sys.exit(1)
         except LigacaoInterrompida as e:
             print("CLIENTE>", e.msg)
             sys.exit(1)
