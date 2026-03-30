@@ -207,16 +207,11 @@ class Processador:
         self._validar_n_args(args, 0)
         return "Saindo da aplicação do lado do servidor."
     
-    def processar_comando(self, comando, skeleton):
+    def processar_comando(self, comando, loja):
         try:
             nome_comando, args = self._dividir_comando(comando)
             handler = self._obter_handler(nome_comando)
-            loja = skeleton.get_loja()
             resultado = handler(args, loja)
             return resultado
-        except ExcepcaoNegocio as e:
-            return [e.code, [e.msg]]
-        except ExcepcaoValidacao as e:
-            return [e.code, [e.msg]]
-        except ExcepcaoComando as e:
-            return [e.code, [e.msg]]
+        except (ExcepcaoNegocio, ExcepcaoValidacao,ExcepcaoComando)  as e:
+            return [e.code, e.dados]

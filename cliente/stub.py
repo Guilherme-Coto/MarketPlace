@@ -1,6 +1,6 @@
 from cliente.rede import TCPSocketCliente
 from shared.excepcoes_shared import OpCodes, ComandoDesconhecido, LigacaoInterrompida, TamanhoMensagemInvalido, SerilizacaoInvalida, DesserializacaoInvalida
-
+from shared.excepcoes_shared import *
 import struct, pickle #verificar se o pickle vem do stub ou rede
 
 class Stub:
@@ -44,8 +44,56 @@ class Stub:
         try: 
             msg_bytes = self.rede.recebe_mensagem()
             resposta = pickle.loads(msg_bytes)
+            print(f"reposta do stub: {resposta}")
+            dados = resposta[1]
+            codigo_de_erro = resposta[0]
+            if codigo_de_erro >= 3000:
+                erros = {
+                    #exceções de negócio
+                    30110: CategoriaJaExiste,
+                    30310: CategoriaNaoExiste,
+                    30311: CategoriaComProdutos,
+                    30410: ProdutoJaExiste,
+                    30610: ProdutoNaoExiste,
+                    31010: ClienteNaoExiste,
+                    30810: EmailJaExiste,
+                    31013: StockInsuficiente,
+                    31112: ProdutoNaoNoCarrinho,
+                    31311: CarrinhoVazio,
+                    31312: FalhaEncomenda,
+                    31401: ErroGeralListarEncomendas,
+                    #exceções de validação
+                    39915: TipoArgumentoInvalido,
+                    30414: NomeProdutoInvalido,
+                    30112: NomeCategoriaVazio,
+                    30111: NomeCategoriaInvalido,
+                    39916: ValorArgumentoInvalido,
+                    30412: PrecoInvalido,
+                    30413: QuantidadeInvalida,
+                    31012: QuantidadeCarrinhoInvalida,
+                    30811: NomeClienteInvalido,
+                    30812: EmailInvalido,
+                    30813: PasswordInvalida,
+                    30611: ValorIncrementoInvalido,
+                    #exceções internas
+                    39928: ErroInterno,
+                    39920: OperacaoNaoAutorizada,
+                    39921: UtilizadorNaoAutenticado,
+                    39912: LigacaoInterrompida,
+                    39910: TamanhoMensagemInvalido,
+                    39908: SerilizacaoInvalida,
+                    39909: DesserializacaoInvalida,
+                    39906: PerfilInvalido,
+                    #exceções de comandos
+                    39901: ComandoDesconhecido,
+                    39902: ComandoMalFormado,
+                    39918: ComandoVazio,
+                    39914: NumeroArgumentosInvalido
+                }
+                if codigo_de_erro in erros:
+                    raise erros[codigo_de_erro](*dados)
             return resposta
-        except TypeError:
+        except pickle.UnpicklingError:
             raise DesserializacaoInvalida()
 
 

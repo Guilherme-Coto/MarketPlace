@@ -64,6 +64,7 @@ class OpCodes:
             "CARRINHO_VAZIO": self.CARRINHO_VAZIO,
             "FALHA_ENCOMENDA": self.FALHA_ENCOMENDA,
             "CLIENTE_NAO_EXISTE_ENCOMENDAS": self.CLIENTE_NAO_EXISTE_ENCOMENDAS,
+            "ERRO_GERAL_LISTA_ENCOMENDAS": self.ERRO_GERAL_LISTA_ENCOMENDAS,
 
             #Código erro genérico
             "ERRO_GENERICO": self.ERRO_GENERICO,
@@ -153,8 +154,7 @@ class OpCodes:
     CATEGORIA_NAO_EXISTE = 30310
     CATEGORIA_COM_PRODUTOS = 30311
     NOME_CATEGORIA_VAZIO = 30112
-    #sobre o remover
-    NOME_CATEGORIA_INVALIDO = 30312
+    NOME_CATEGORIA_INVALIDO = 30111
 
     PRODUTO_JA_EXISTE = 30410
     CATEGORIA_NAO_EXISTE_PRODUTO = 30411
@@ -189,9 +189,7 @@ class OpCodes:
     FALHA_ENCOMENDA = 31312
 
     CLIENTE_NAO_EXISTE_ENCOMENDAS = 31410
-
-    #Dicionário de erros, para facilitar o raise
-
+    ERRO_GERAL_LISTA_ENCOMENDAS = 31401
     
     #-------------------------------------
     # Funções auxiliares
@@ -217,10 +215,12 @@ class OpCodes:
 #--------------------------------------------------
 
 class ExcepcaoBase(Exception):
-    def __init__(self, msg, code):
+    def __init__(self, msg, code, dados=None):
         super().__init__(msg)
         self.msg = msg
         self.code = code
+        self.dados = dados if dados is not None else []
+
 
 
 class ExcepcaoComando(ExcepcaoBase):
@@ -233,7 +233,6 @@ class ExcepcaoValidacao(ExcepcaoBase):
 
 class ExcepcaoNegocio(ExcepcaoBase):
     pass
-
 
 class ExcepcaoInterna(ExcepcaoBase):
     pass
@@ -252,7 +251,8 @@ class ComandoDesconhecido(ExcepcaoComando):
     def __init__(self, nome):
         super().__init__(
             f"O comando {nome} não é conhecido.",
-            OpCodes.OP_CODE_INVALIDO
+            OpCodes.OP_CODE_INVALIDO,
+            [nome]
         )
 
 
@@ -260,12 +260,13 @@ class ComandoMalFormado(ExcepcaoComando):
     def __init__(self, comando):
         super().__init__(
             f"Não foi possível interpretar o comando '{comando}'.",
-            OpCodes.MENSAGEM_MAL_FORMADA
+            OpCodes.MENSAGEM_MAL_FORMADA,
+            [comando]
         )
 
 
 class ComandoVazio(ExcepcaoComando):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Não é possível correr um comando vazio.",
             OpCodes.ARGUMENTO_VAZIO
@@ -276,7 +277,8 @@ class NumeroArgumentosInvalido(ExcepcaoComando):
     def __init__(self, esperado, recebido):
         super().__init__(
             f"Número de argumentos inválido. Esperado {esperado}, recebido {recebido}.",
-            OpCodes.NUMERO_ARGUMENTOS_INVALIDO
+            OpCodes.NUMERO_ARGUMENTOS_INVALIDO,
+            [esperado, recebido]
         )
 
 
@@ -288,37 +290,41 @@ class TipoArgumentoInvalido(ExcepcaoValidacao):
     def __init__(self, nome):
         super().__init__(
             f"O argumento '{nome}' tem tipo inválido.",
-            OpCodes.TIPO_ARGUMENTO_INVALIDO
+            OpCodes.TIPO_ARGUMENTO_INVALIDO,
+            [nome]
         )
 
 class NomeProdutoInvalido(ExcepcaoValidacao):
     def __init__(self, nome):
         super().__init__(
             f"O produto {nome} não é válido.",
-            OpCodes.NOME_PRODUTO_INVALIDO
+            OpCodes.NOME_PRODUTO_INVALIDO,
+            [nome]
         )
 
 class NomeCategoriaVazio(ExcepcaoValidacao):
     def __init__(self, nome):
         super().__init__(
             f"A categoria {nome} não é válida, insira um nome.",
-            OpCodes.NOME_CATEGORIA_VAZIO
+            OpCodes.NOME_CATEGORIA_VAZIO,
+            [nome]
         )
 
 class NomeCategoriaInvalido(ExcepcaoValidacao):
     def __init__(self, nome):
         super().__init__(
             f"O nome {nome} não é válido.",
-            OpCodes.NOME_CATEGORIA_INVALIDO
+            OpCodes.NOME_CATEGORIA_INVALIDO,
+            [nome]
         )
 
 class ValorArgumentoInvalido(ExcepcaoValidacao):
-    def __init__(self, msg="Valor inválido."):
+    def __init__(self, msg="Valor inválido.", *args):
         super().__init__(msg, OpCodes.VALOR_ARGUMENTO_INVALIDO)
 
 
 class PrecoInvalido(ExcepcaoValidacao):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Preço inválido. Deve ser maior que zero.",
             OpCodes.PRECO_INVALIDO
@@ -326,7 +332,7 @@ class PrecoInvalido(ExcepcaoValidacao):
 
 
 class QuantidadeInvalida(ExcepcaoValidacao):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Quantidade inválida.",
             OpCodes.QUANTIDADE_INVALIDA
@@ -334,7 +340,7 @@ class QuantidadeInvalida(ExcepcaoValidacao):
 
 
 class QuantidadeCarrinhoInvalida(ExcepcaoValidacao):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Quantidade inválida no carrinho.",
             OpCodes.QUANTIDADE_INVALIDA_CARRINHO
@@ -342,7 +348,7 @@ class QuantidadeCarrinhoInvalida(ExcepcaoValidacao):
 
 
 class EmailInvalido(ExcepcaoValidacao):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Email inválido.",
             OpCodes.EMAIL_INVALIDO
@@ -350,12 +356,26 @@ class EmailInvalido(ExcepcaoValidacao):
 
 
 class PasswordInvalida(ExcepcaoValidacao):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Password inválida.",
             OpCodes.PASSWORD_INVALIDA
         )
 
+class ValorIncrementoInvalido(ExcepcaoValidacao):
+    def __init__(self, quantidade):
+        super().__init__(
+            f"O valor {quantidade} de incremento é inválido.",
+            OpCodes.INCREMENTO_INVALIDO,
+            [quantidade]
+        )
+
+class NomeClienteInvalido(ExcepcaoValidacao):
+    def __init__(self, *args):
+        super().__init__(
+            "Nome de cliente inválido.",
+            OpCodes.NOME_CLIENTE_INVALIDO
+        )
 
 # ----------------------------------
 #   EXCEÇÕES DE NEGÓCIO
@@ -365,7 +385,8 @@ class CategoriaJaExiste(ExcepcaoNegocio):
     def __init__(self, nome):
         super().__init__(
             f"A categoria {nome} já existe.",
-            OpCodes.CATEGORIA_JA_EXISTE
+            OpCodes.CATEGORIA_JA_EXISTE,
+            [nome]
         )
 
 
@@ -373,7 +394,8 @@ class CategoriaNaoExiste(ExcepcaoNegocio):
     def __init__(self, nome):
         super().__init__(
             f"A categoria {nome} não existe.",
-            OpCodes.CATEGORIA_NAO_EXISTE
+            OpCodes.CATEGORIA_NAO_EXISTE,
+            [nome]
         )
 
 
@@ -381,7 +403,8 @@ class CategoriaComProdutos(ExcepcaoNegocio):
     def __init__(self, nome):
         super().__init__(
             f"A categoria {nome} tem produtos associados.",
-            OpCodes.CATEGORIA_COM_PRODUTOS
+            OpCodes.CATEGORIA_COM_PRODUTOS,
+            [nome]
         )
 
 
@@ -389,7 +412,8 @@ class ProdutoJaExiste(ExcepcaoNegocio):
     def __init__(self, nome):
         super().__init__(
             f"O produto {nome} já existe.",
-            OpCodes.PRODUTO_JA_EXISTE
+            OpCodes.PRODUTO_JA_EXISTE,
+            [nome]
         )
 
 
@@ -397,12 +421,13 @@ class ProdutoNaoExiste(ExcepcaoNegocio):
     def __init__(self, nome=""):
         super().__init__(
             f"O produto {nome} não existe." if nome else "Produto não existe.",
-            OpCodes.PRODUTO_NAO_EXISTE
+            OpCodes.PRODUTO_NAO_EXISTE,
+            [nome]
         )
 
 
 class ClienteNaoExiste(ExcepcaoNegocio):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Cliente não existe.",
             OpCodes.CLIENTE_NAO_EXISTE
@@ -410,7 +435,7 @@ class ClienteNaoExiste(ExcepcaoNegocio):
 
 
 class EmailJaExiste(ExcepcaoNegocio):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Email já registado.",
             OpCodes.EMAIL_JA_EXISTE
@@ -418,7 +443,7 @@ class EmailJaExiste(ExcepcaoNegocio):
 
 
 class StockInsuficiente(ExcepcaoNegocio):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Stock insuficiente.",
             OpCodes.STOCK_INSUFICIENTE
@@ -426,7 +451,7 @@ class StockInsuficiente(ExcepcaoNegocio):
 
 
 class ProdutoNaoNoCarrinho(ExcepcaoNegocio):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Produto não está no carrinho.",
             OpCodes.PRODUTO_NAO_NO_CARRINHO
@@ -434,7 +459,7 @@ class ProdutoNaoNoCarrinho(ExcepcaoNegocio):
 
 
 class CarrinhoVazio(ExcepcaoNegocio):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Carrinho vazio.",
             OpCodes.CARRINHO_VAZIO
@@ -442,10 +467,17 @@ class CarrinhoVazio(ExcepcaoNegocio):
 
 
 class FalhaEncomenda(ExcepcaoNegocio):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Falha ao criar encomenda.",
             OpCodes.FALHA_ENCOMENDA
+        )
+
+class ErroGeralListarEncomendas(ExcepcaoNegocio):
+    def __init__(self, *args):
+        super().__init__(
+            "Falha ao listar encomendas",
+            OpCodes.ERRO_GERAL_LISTA_ENCOMENDAS
         )
 
 
@@ -454,12 +486,12 @@ class FalhaEncomenda(ExcepcaoNegocio):
 # ----------------------------------
 
 class ErroInterno(ExcepcaoInterna):
-    def __init__(self, msg="Erro interno do servidor."):
+    def __init__(self, msg="Erro interno do servidor.", *args):
         super().__init__(msg, OpCodes.ERRO_INTERNO_SERVIDOR)
 
 
 class OperacaoNaoAutorizada(ExcepcaoInterna):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Operação não autorizada.",
             OpCodes.OPERACAO_NAO_AUTORIZADA
@@ -467,35 +499,35 @@ class OperacaoNaoAutorizada(ExcepcaoInterna):
 
 
 class UtilizadorNaoAutenticado(ExcepcaoInterna):
-    def __init__(self):
+    def __init__(self,*args):
         super().__init__(
             "Utilizador não autenticado.",
             OpCodes.UTILIZADOR_NAO_AUTENTICADO
         )
     
 class LigacaoInterrompida(ExcepcaoInterna):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Ligação interrompida inesperadamente.",
             OpCodes.LIGACAO_INTERROMPIDA
         )
     
 class TamanhoMensagemInvalido(ExcepcaoInterna):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Tamanho da mensagem inválido.",
-            OpCodes.TAMANHO_MENSAGEM_INVALIDO
+            OpCodes.TAMANHO_MENSAGEM_INVALID
         )
 
 class SerilizacaoInvalida(ExcepcaoInterna):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Serilização de dados inválida",
             OpCodes.SERILIZACAO_INVALIDA
         )
 
 class DesserializacaoInvalida(ExcepcaoInterna):
-    def __init__(self):
+    def __init__(self, *args):
         super().__init__(
             "Desserialização de dados recebidos inválida",
             OpCodes.DESSERIALIZACAO_INVALIDA
@@ -505,5 +537,6 @@ class PerfilInvalido(ExcepcaoInterna):
     def __init__(self, id_perfil):
         super().__init__(
             f"O id {id_perfil} de perfil não é válido.",
-            OpCodes.PERFIL_INVALDIO
+            OpCodes.PERFIL_INVALDIO,
+            [id_perfil]
         )

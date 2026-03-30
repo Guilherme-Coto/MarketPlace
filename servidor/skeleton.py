@@ -61,7 +61,7 @@ class Skeleton:
         for arg in mensagem[1]: #vai percorrer a lista de argumentos
             comando += f" {arg}"    
 
-        resposta = self.processador.processar_comando(comando, self)
+        resposta = self.processador.processar_comando(comando, self.loja)
         self.envia(cliente, resposta)
 
         return True
