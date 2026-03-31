@@ -32,7 +32,6 @@ class Skeleton:
             print("Recebi \'" + str(mensagem) + "\'")
 
             if not isinstance(mensagem, list):
-                print("lista nao")
                 erro = PedidoNaoELista()
                 resposta = [erro.code,erro.dados]
                 self.envia(cliente, resposta)
@@ -49,10 +48,17 @@ class Skeleton:
                 self.envia(cliente, resposta)
                 return True
             
-            print(f"Permissão: {mensagem[2]}")
-
             if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
-                print("Permissão concedida")
+                #caso seja sobre o carrinho adiciona o id do cliente à mensagem
+                if(comando.split("_")[-1] == "CARRINHO"):
+                    comando += f" {mensagem[3]}" 
+
+                for arg in mensagem[1]: #vai percorrer a lista de argumentos
+                    comando += f" {arg}"    
+
+                resposta = self.processador.processar_comando(comando, self.loja)
+                self.envia(cliente, resposta)
+
             elif (mensagem[2] == 0 and not self.op_codes.verificarPermissaoComando(comando, 3)) or (mensagem[2] == 0 and comando == "LISTA_ENCOMENDAS"):
                 erro = UtilizadorNaoAutenticado()
                 reposta = [erro.code,erro.dados]
@@ -69,16 +75,6 @@ class Skeleton:
             self.envia(cliente, reposta)
             return True
         
-        #caso seja sobre o carrinho adiciona o id do cliente à mensagem
-        if(comando.split("_")[-1] == "CARRINHO"):
-            comando += f" {mensagem[3]}" 
-
-        for arg in mensagem[1]: #vai percorrer a lista de argumentos
-            comando += f" {arg}"    
-
-        resposta = self.processador.processar_comando(comando, self.loja)
-        self.envia(cliente, resposta)
-
         return True
 
     def envia(self, cliente, resposta):
@@ -103,4 +99,4 @@ class Skeleton:
         return self.loja
 
     def reset(self):
-        self.loja.reset()
+        self.loja.reset(self.loja)

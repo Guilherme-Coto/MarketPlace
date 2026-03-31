@@ -20,8 +20,7 @@ class Stub:
 
     def envia(self, msg_str): 
         partes_mensagem = msg_str.split()
-        print(f"Enviado: {partes_mensagem}")
-        
+
         try:
             comando = partes_mensagem[0].upper()
             codigo = self.op_codes.getCodigoPorComando(comando)
@@ -45,7 +44,7 @@ class Stub:
         try: 
             msg_bytes = self.rede.recebe_mensagem()
             resposta = pickle.loads(msg_bytes)
-            print(f"reposta do stub: {resposta}")
+            print(f"Cliente> Recebi: {resposta}")
             dados = resposta[1]
             codigo_de_erro = resposta[0]
 
