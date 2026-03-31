@@ -400,9 +400,3 @@ ClIENTE>: Total Clientes: 5
         LISTA_CATEGORIAS
     O programa vai imprimir: 
         CLIENTE> O id 20 não consta nos registos dos nossos clientes.
-        
-----------------------------------
-Coisas a perguntar à stora:
-2-PEDIDO NAO E LISTA  
-6-ERRO_INTERNO_SERVIDOR (modulo nao implementado)
------------------------------------
