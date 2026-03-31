@@ -176,26 +176,26 @@ class Loja:
 
     #função responsável por criar um novo cliente (faz o retorno do mesmo)
     def criar_cliente(self, nome, email, password):
-        if self.obter_id_cliente(email) is not None:
-            #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
-            raise EmailJaExiste()
-        try:
-            if nome == "":
+        if nome == "":
                 raise NomeClienteInvalido()
+        try:
             float(nome)
             raise NomeClienteInvalido()
         except ValueError:
-            return nome
-        if email == "" or "@" not in email:
-            raise EmailInvalido()
-        if password == "":
-            raise PasswordInvalida()
+            if self.obter_id_cliente(email) is not None:
+                #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
+                raise EmailJaExiste()
+            
+            if email == "" or "@" not in email:
+                raise EmailInvalido()
+            if password == "":
+                raise PasswordInvalida()
 
-        nome = normalizar_nome(nome) #normalização do nome do cliente
+            nome = normalizar_nome(nome) #normalização do nome do cliente
 
-        cliente = Cliente(nome, email, password)
-        self._clientes[cliente.id_cliente] = cliente
-        return cliente
+            cliente = Cliente(nome, email, password)
+            self._clientes[cliente.id_cliente] = cliente
+            return cliente
 
     #função que retorna o id do cliente com base no email
     def obter_id_cliente(self, email):

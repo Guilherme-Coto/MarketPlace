@@ -41,7 +41,7 @@ def main():
         try:
             resposta = stub.processa(comando)
             output = intrepertador.recebe_resposta(resposta)
-            print('ClIENTE>: %s' % output )
+            print('ClIENTE> %s' % output )
         except TimeoutError:
             erro = TimeoutComunicacao()
             print("CLIENTE>", erro.msg)

@@ -71,7 +71,6 @@ class Interpretador:
         return f"Stock do produto {resposta[0][0]} aumentado em {resposta[1]} unidades com sucesso."
     
     def _resposta_atualiza_preco_produto(self, resposta):
-        print(f"1) {resposta}")
         return f"O preço do produto {resposta[0][0]} foi atualizado para {resposta[1]} com sucesso."
 
     def _resposta_cria_cliente(self, resposta):

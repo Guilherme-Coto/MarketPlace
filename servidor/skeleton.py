@@ -29,7 +29,7 @@ class Skeleton:
             return False
         try:
             mensagem = pickle.loads(msg_bytes) #descompacta a mensagem
-            print("Recebi \'" + str(mensagem) + "\'")
+            print("SERVIDOR> Recebi \'" + str(mensagem) + "\'")
 
             if not isinstance(mensagem, list):
                 erro = PedidoNaoELista()
