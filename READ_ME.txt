@@ -130,9 +130,6 @@ python -m cliente.main 8000 3 4
     3.1.2. Com um perfil sem autorização(ex: Cliente Registado)
         Comando: CRIA_CATEGORIA Legumes
         Resultado: ClIENTE>: Operação não autorizada.
-    3.1.3. Com o cliente anónimo:
-        Comando: CRIA_CATEGORIA Legumes
-        Resultado: CLIENTE>: Utilizador não autenticado.
 
 3.2. Criar Produto
     3.2.1. Com um administrador
@@ -141,9 +138,6 @@ python -m cliente.main 8000 3 4
     3.2.2. Com funcionário
         Comando: CRIA_PRODUTO Morangos Frutas 3.99 350
         Resultado: ClIENTE>: Produto Morangos criado com sucesso.
-    3.2.3. Com um perfil sem autorização(ex: CLiente registado)
-        Comando: CRIA_PRODUTO Tomate Frutas 2.99 500
-        Resultado: ClIENTE>: Operação não autorizada.
 
 3.3. Listar Categorias 
     3.3.1. Com um perfil qualquer(Ex: Cliente Registado)
@@ -400,3 +394,4 @@ ClIENTE>: Total Clientes: 5
         LISTA_CATEGORIAS
     O programa vai imprimir: 
         CLIENTE> O id 20 não consta nos registos dos nossos clientes.
+

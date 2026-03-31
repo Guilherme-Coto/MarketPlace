@@ -21,11 +21,18 @@ class Loja:
         self._encomendas = {}
         self.insere_clientes_iniciais() #chama a função dos clientes quando a loja é iniciada
 
-    def reset(): 
+    def reset(self): 
         Categoria._contador_global = 1
         # TODO: MUITO IMPORTANTE Completar esta funcao para Testes Unitários puderem executar sem problemas
         Produto._contador_global = 1
         Cliente._contador_global = 1
+        self._categorias = {}
+        self._clientes = {}
+        self._produtos = {}
+        self._encomendas = {}
+        self.insere_clientes_iniciais() #chama a função dos clientes quando a loja é iniciada
+
+
 
     def validar_nome(self, nome):
         if nome == "":

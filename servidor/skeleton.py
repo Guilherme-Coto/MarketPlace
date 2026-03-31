@@ -103,4 +103,4 @@ class Skeleton:
         return self.loja
 
     def reset(self):
-        Loja.reset()
+        self.loja.reset()
