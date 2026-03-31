@@ -27,15 +27,22 @@ class Loja:
         Produto._contador_global = 1
         Cliente._contador_global = 1
 
+    def validar_nome(self, nome):
+        if nome == "":
+            raise NomeCategoriaVazio(nome)
+        try: 
+            float(nome)
+            raise NomeCategoriaInvalido(nome)
+        except ValueError:
+            return nome
     # -----------------------------
     # Categorias
     # -----------------------------
     def criar_categoria(self, nome):
         nome = normalizar_nome(nome)
+        nome = self.validar_nome(nome)
         if self.obter_id_categoria(nome) is not None:
             raise CategoriaJaExiste(nome)
-        if nome == "":
-            raise NomeCategoriaVazio(nome)
         categoria = Categoria(nome)
         self._categorias[categoria.id_categoria] = categoria
         return categoria
@@ -69,6 +76,7 @@ class Loja:
     #função que remove uma categoria 
     def remover_categoria(self, nome):
         nome = normalizar_nome(nome) #normaliza o nome dado para a categoria de forma a evitar erros
+        nome = self.validar_nome(nome)
         if self.obter_id_categoria(nome) is None:
             raise CategoriaNaoExiste(nome) #lança exceção caso a categoria não exista
         for p in self._produtos.values():
@@ -164,8 +172,13 @@ class Loja:
         if self.obter_id_cliente(email) is not None:
             #verificar esta linha depois se é preciso implementar a exceção nova ou usar esta com a mensagem
             raise EmailJaExiste()
-        if nome == "":
+        try:
+            if nome == "":
+                raise NomeClienteInvalido()
+            float(nome)
             raise NomeClienteInvalido()
+        except ValueError:
+            return nome
         if email == "" or "@" not in email:
             raise EmailInvalido()
         if password == "":
