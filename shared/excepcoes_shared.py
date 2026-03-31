@@ -70,6 +70,7 @@ class OpCodes:
             "ERRO_GENERICO": self.ERRO_GENERICO,
             "OP_CODE_INVALIDO": self.OP_CODE_INVALIDO,
             "MENSAGEM_MAL_FORMADA": self.MENSAGEM_MAL_FORMADA,
+            "PEDIDO_NAO_E_LISTA": self.PEDIDO_NAO_E_LISTA,
             "PERFIL_INVALIDO": self.PERFIL_INVALIDO,
             "ID_UTILIZADOR_INVALIDO": self.ID_UTILIZADOR_INVALIDO,
             "SERILIZACAO_INVALIDA": self.SERILIZACAO_INVALIDA,
@@ -136,6 +137,7 @@ class OpCodes:
     ERRO_GENERICO = 39900
     OP_CODE_INVALIDO = 39901
     MENSAGEM_MAL_FORMADA = 39902
+    PEDIDO_NAO_E_LISTA = 39903
     PERFIL_INVALIDO = 39906
     ID_UTILIZADOR_INVALIDO = 39907
     SERILIZACAO_INVALIDA = 39908
@@ -559,4 +561,11 @@ class TimeoutComunicacao(ExcepcaoInterna):
         super().__init__(
             "Tempo de execução excedido",
             OpCodes.TIMEOUT_COMUNICACAO
+        )
+
+class PedidoNaoELista(ExcepcaoInterna):
+    def __init__(self, *args):
+        super().__init__(
+            "Objeto recebido não é uma lista",
+            OpCodes.PEDIDO_NAO_E_LISTA
         )

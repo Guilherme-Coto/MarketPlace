@@ -1,7 +1,8 @@
+#Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
+
 from servidor.rede import TCPSocketServidor
-from servidor.processador import Processador
 from shared.excepcoes_shared import OpCodes
-from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado, SerilizacaoInvalida, DesserializacaoInvalida, UtilizadorInvalido
+from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado, SerilizacaoInvalida, DesserializacaoInvalida, UtilizadorInvalido, PedidoNaoELista
 from servidor.loja import Loja
 import struct, pickle
 
@@ -29,6 +30,13 @@ class Skeleton:
         try:
             mensagem = pickle.loads(msg_bytes) #descompacta a mensagem
             print("Recebi \'" + str(mensagem) + "\'")
+
+            if not isinstance(mensagem, list):
+                print("lista nao")
+                erro = PedidoNaoELista()
+                resposta = [erro.code,erro.dados]
+                self.envia(cliente, resposta)
+                return True
 
             pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
             comando = str(pedido) #converte para string

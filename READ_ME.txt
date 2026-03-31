@@ -376,7 +376,31 @@ ClIENTE>: Total Clientes: 5
     Para fazer a desserialização basta tentar fazer a desserialização de algo que não sejam
     bytes.
 
+4.7. Erro do pedido não ser uma lista
+    Explicação: Se o parâmetro da mensagem do objeto não for uma lista, por exemplo for um número,
+    o servidor retorna o erro do objeto do pedido não ser uma lista. A maneira de testar isto na prática
+    é alterar no 
+        stub.py 
+    na função
+        envia()
+    a linha de código
+        mensagem = [codigo, partes_mensagem[1:], self.id_perfil, self.id_utilizador]
+    por
+        mensagem = 7
 
+4.8. ID de Utilizador inválido
+    Instruções: 
+    Abra um terminal servidor com:
+        python -m servidor.main 8000
+    Agora lembramos que a estrutura do cliente é:
+        python -m cliente.main <porto> <id_perfil> <id_utilizador>
+    Logo se fizermos:
+        python -m cliente.main 8000 1 20
+    E agora tentarmos fazer um comando:
+        LISTA_CATEGORIAS
+    O programa vai imprimir: 
+        CLIENTE> O id 20 não consta nos registos dos nossos clientes.
+        
 ----------------------------------
 Coisas a perguntar à stora:
 2-PEDIDO NAO E LISTA  
