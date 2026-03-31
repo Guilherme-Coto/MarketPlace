@@ -325,6 +325,10 @@ ClIENTE>: Total Clientes: 5
 
 4. Testes da aplicação - Erros
 
+NOTA: Aqui estão apenas descritos os erros mais gerais e que podem exigir mais que um passo intuitivo
+para lançar, para além destes existem mais erros implementados para lidar com outras exceções tal como
+foi indicado no enunciado.
+
 4.1. Número de argumentos não correspondente
     Comando: CRIA_CATEGORIA
     Resposta: ClIENTE>: Número de argumentos inválido. Esperado 1, recebido 0.
@@ -395,3 +399,10 @@ ClIENTE>: Total Clientes: 5
     O programa vai imprimir: 
         CLIENTE> O id 20 não consta nos registos dos nossos clientes.
 
+5. Comandos do Servidor:
+
+    5.1. Reset
+        Explicação: No terminal servidor ao escrever "reset" a loja vai ser reniciada para o seu estado
+        inicial, ou seja sem categorias e produtos. Os quatro clientes iniciados mantêm-se.
+    5.2. Exit
+        Explicação: No terminal do servidor ao escrever "exit", o programa servidor vai fechar.        except:

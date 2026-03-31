@@ -150,11 +150,8 @@ class Interpretador:
             if 30000 <= resposta[0] < 40000:
                 return self._resposta_erro(resposta[1])
             else:
-                print(f"1) {resposta}")
                 output = self.HANDLERS[resposta[0]](resposta[1:]) #vai chamar a função que processa o output
                 return output
         except:
-            print("Erro (modo de erro temporário)")
-            
-        return None
+            return None
     
