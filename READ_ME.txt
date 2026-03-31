@@ -379,7 +379,6 @@ ClIENTE>: Total Clientes: 5
 
 ----------------------------------
 Coisas a perguntar à stora:
-1-ID PERFIL E ID UTILIZADOR ERROS
 2-PEDIDO NAO E LISTA  
 6-ERRO_INTERNO_SERVIDOR (modulo nao implementado)
 -----------------------------------

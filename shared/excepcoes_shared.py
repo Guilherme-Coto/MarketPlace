@@ -70,7 +70,8 @@ class OpCodes:
             "ERRO_GENERICO": self.ERRO_GENERICO,
             "OP_CODE_INVALIDO": self.OP_CODE_INVALIDO,
             "MENSAGEM_MAL_FORMADA": self.MENSAGEM_MAL_FORMADA,
-            "PERFIL_INVALDIO": self.PERFIL_INVALDIO,
+            "PERFIL_INVALIDO": self.PERFIL_INVALIDO,
+            "ID_UTILIZADOR_INVALIDO": self.ID_UTILIZADOR_INVALIDO,
             "SERILIZACAO_INVALIDA": self.SERILIZACAO_INVALIDA,
             "DESSERIALIZACAO_INVALIDA": self.DESSERIALIZACAO_INVALIDA,
             "TAMANHO_MENSAGEM_INVALIDO": self.TAMANHO_MENSAGEM_INVALIDO,
@@ -135,7 +136,8 @@ class OpCodes:
     ERRO_GENERICO = 39900
     OP_CODE_INVALIDO = 39901
     MENSAGEM_MAL_FORMADA = 39902
-    PERFIL_INVALDIO = 39906
+    PERFIL_INVALIDO = 39906
+    ID_UTILIZADOR_INVALIDO = 39907
     SERILIZACAO_INVALIDA = 39908
     DESSERIALIZACAO_INVALIDA = 39909
     TAMANHO_MENSAGEM_INVALIDO = 39910
@@ -539,8 +541,17 @@ class PerfilInvalido(ExcepcaoInterna):
     def __init__(self, id_perfil):
         super().__init__(
             f"O id {id_perfil} de perfil não é válido.",
-            OpCodes.PERFIL_INVALDIO,
+            OpCodes.PERFIL_INVALIDO,
             [id_perfil]
+        )
+
+class UtilizadorInvalido(ExcepcaoInterna):
+    def __init__(self, id_utilizador):
+        print(id_utilizador)
+        super().__init__(
+            f"O id {id_utilizador} não consta nos registos dos nossos clientes.",
+            OpCodes.ID_UTILIZADOR_INVALIDO,
+            [id_utilizador]
         )
 
 class TimeoutComunicacao(ExcepcaoInterna):

@@ -1,7 +1,7 @@
 from servidor.rede import TCPSocketServidor
 from servidor.processador import Processador
 from shared.excepcoes_shared import OpCodes
-from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado, SerilizacaoInvalida, DesserializacaoInvalida
+from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado, SerilizacaoInvalida, DesserializacaoInvalida, UtilizadorInvalido
 from servidor.loja import Loja
 import struct, pickle
 
@@ -33,27 +33,34 @@ class Skeleton:
             pedido = self.op_codes.getComandoPorCodigo(mensagem[0]) #vai buscar o comando
             comando = str(pedido) #converte para string
 
+
+            #verifica se o id do utilizador existe
+            if not self.loja.verifica_cliente(mensagem[3]):
+                erro = UtilizadorInvalido(mensagem[3])
+                resposta = [erro.code,erro.dados]
+                self.envia(cliente, resposta)
+                return True
+            
             print(f"Permissão: {mensagem[2]}")
 
             if self.op_codes.verificarPermissaoComando(comando, mensagem[2]):
                 print("Permissão concedida")
             elif (mensagem[2] == 0 and not self.op_codes.verificarPermissaoComando(comando, 3)) or (mensagem[2] == 0 and comando == "LISTA_ENCOMENDAS"):
                 erro = UtilizadorNaoAutenticado()
-                reposta = [erro.code,[erro.msg]]
+                reposta = [erro.code,erro.dados]
                 self.envia(cliente, reposta)
                 return True
             else:
                 erro = OperacaoNaoAutorizada()
-                reposta = [erro.code,[erro.msg]]
+                reposta = [erro.code,erro.dados]
                 self.envia(cliente, reposta)
                 return True
         except TypeError:
             erro = DesserializacaoInvalida()
-            reposta = [erro.code,[erro.msg]]
+            reposta = [erro.code,erro.dados]
             self.envia(cliente, reposta)
             return True
         
-
         #caso seja sobre o carrinho adiciona o id do cliente à mensagem
         if(comando.split("_")[-1] == "CARRINHO"):
             comando += f" {mensagem[3]}" 
@@ -73,7 +80,7 @@ class Skeleton:
             self.rede.enviar_resposta(cliente,size_bytes,mensagem_bytes)
         except AttributeError:
             erro = SerilizacaoInvalida()
-            reposta = [erro.code,[erro.msg]]
+            reposta = [erro.code, erro.dados]
             mensagem_bytes = pickle.dumps(reposta,protocol=pickle.HIGHEST_PROTOCOL)
             size_bytes = struct.pack('i',len(mensagem_bytes)) #faz a compressão para bytes
             self.rede.enviar_resposta(cliente,size_bytes,mensagem_bytes)

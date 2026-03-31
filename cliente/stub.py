@@ -1,5 +1,4 @@
 from cliente.rede import TCPSocketCliente
-from shared.excepcoes_shared import OpCodes, ComandoDesconhecido, LigacaoInterrompida, TamanhoMensagemInvalido, SerilizacaoInvalida, DesserializacaoInvalida
 from shared.excepcoes_shared import *
 import struct, pickle #verificar se o pickle vem do stub ou rede
 
@@ -19,12 +18,12 @@ class Stub:
 
     def envia(self, msg_str): 
         partes_mensagem = msg_str.split()
-
         print(f"Enviado: {partes_mensagem}")
+        
         try:
             comando = partes_mensagem[0].upper()
             codigo = self.op_codes.getCodigoPorComando(comando)
-            #a estrutura da mensagem é:
+            # a estrutura da mensagem é:
             # [codigo pedido,[argumentos], id_perfil, id_utilizador]
             mensagem = [codigo, partes_mensagem[1:], self.id_perfil, self.id_utilizador]
             mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
@@ -40,6 +39,15 @@ class Stub:
         except AttributeError:
             raise SerilizacaoInvalida()
 
+    #função que comunica com o servidor para ver se o cliente existe
+    #esta função é separada da principal para não haver verificação constante na função principal
+    def verifica_identidade(self):
+        mensagem = [10000, [], self.id_perfil, self.id_utilizador] #envia a mensagem de login
+        mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
+        size_bytes = struct.pack('i',len(mensagem_bytes))
+
+        self.rede.enviar_comando(size_bytes, mensagem_bytes)
+
     def recebe(self): 
         try: 
             msg_bytes = self.rede.recebe_mensagem()
@@ -47,6 +55,10 @@ class Stub:
             print(f"reposta do stub: {resposta}")
             dados = resposta[1]
             codigo_de_erro = resposta[0]
+
+            if codigo_de_erro == 20000:
+                return True
+
             if codigo_de_erro >= 3000:
                 erros = {
                     #exceções de negócio
@@ -84,6 +96,7 @@ class Stub:
                     39908: SerilizacaoInvalida,
                     39909: DesserializacaoInvalida,
                     39906: PerfilInvalido,
+                    39907: UtilizadorInvalido,
                     #exceções de comandos
                     39901: ComandoDesconhecido,
                     39902: ComandoMalFormado,
@@ -92,6 +105,7 @@ class Stub:
                 }
                 if codigo_de_erro in erros:
                     raise erros[codigo_de_erro](*dados)
+          
             return resposta
         except pickle.UnpicklingError:
             raise DesserializacaoInvalida()

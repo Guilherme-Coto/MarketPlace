@@ -204,6 +204,10 @@ class Loja:
         
         return self._clientes[id_cliente] 
 
+    #função que verifica se um cliente existe
+    def verifica_cliente(self, id_cliente):
+        return int(id_cliente) in self._clientes.keys() #verifica se o id está nas chaves
+
     #------------------------------
     # Carrinho (dos clientes)
     #------------------------------
