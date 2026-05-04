@@ -19,11 +19,7 @@ HOST_ZOOKEPER = "127.0.0.1:2181"
 
 #cria o cliente zookeper
 rede = Rede(HOST_ZOOKEPER)
-rede.connect_zookeper()
-
-#caso o nó /chain não exista cria-o
-if not rede.no_existe("/chain"):
-    rede.create_no("/chain")
+rede.set_head_tail()
 
 rede.coloca_watch("/chain", rede.verifica_chain)
 
@@ -31,10 +27,14 @@ print("Verificar no zookeper")
 
 while True:
     txt = input("$: ")
-    if txt == "mkdir":
-        rede.create_no_sequencial("/server")
+    if txt == "id":
+        print("ID deste servidor: ", rede.id)
+        print("ID HEAD: ", rede.head)
+        print("ID TAIL: ", rede.tail)
+
+    elif txt == "quit":
+        break;
     else:
         print("Erro: comando inválido")
 
-zk.stop()
-zk.close()
+rede.disconect()
