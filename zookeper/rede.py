@@ -4,8 +4,8 @@ class Rede():
     def __init__(self, HOST_ZOOKEPER):
         self.zk = KazooClient(hosts=HOST_ZOOKEPER)
         self.id = self.connect_zookeper()
-        self.head = None
-        self.tail = None
+        self.antecessor = None
+        self.sucessor = None
     
     #Função que conecta ao zookeper
     def connect_zookeper(self):
@@ -39,14 +39,28 @@ class Rede():
 
     def verifica_chain(self, event):
         print("A corrente foi modificada")
-        self.set_head_tail()
+        self.set_after_before()
         self.coloca_watch(event.path, self.verifica_chain) #volta a colocar o watch
     
     #Esta função atualiza a head e a tail
-    def set_head_tail(self):
+    def set_after_before(self):
         filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
-        self.head = int(filhos[0].split('-')[-1])
-        self.tail = int(filhos[-1].split('-')[-1])
+
+        #procura o antecessor
+        for filho in filhos:
+            id_verify = int(filho.split('-')[-1])
+
+            if id_verify < self.id: #verifica o antecessor
+                self.antecessor = id_verify #define o antecessor             
+            if id_verify > self.id:
+                self.sucessor = id_verify #define o sucessor
+                break #acaba o ciclo uma vez que 
+        
+        # Como encontrar a head e a tail !
+        #
+        #filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
+        #self.head = int(filhos[0].split('-')[-1])
+        #self.tail = int(filhos[-1].split('-')[-1])
 
     def disconect(self):
         self.zk.stop()

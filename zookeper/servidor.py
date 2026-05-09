@@ -19,7 +19,7 @@ HOST_ZOOKEPER = "127.0.0.1:2181"
 
 #cria o cliente zookeper
 rede = Rede(HOST_ZOOKEPER)
-rede.set_head_tail()
+rede.set_after_before()
 
 rede.coloca_watch("/chain", rede.verifica_chain)
 
@@ -29,8 +29,8 @@ while True:
     txt = input("$: ")
     if txt == "id":
         print("ID deste servidor: ", rede.id)
-        print("ID HEAD: ", rede.head)
-        print("ID TAIL: ", rede.tail)
+        print("ID Antecessor: ", rede.antecessor)
+        print("ID Sucessor: ", rede.sucessor)
 
     elif txt == "quit":
         break;
