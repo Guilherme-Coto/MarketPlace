@@ -7,13 +7,11 @@ from servidor.loja import Loja
 import struct, pickle
 
 class Skeleton: 
-
     def __init__(self, ponto_acesso, processador):
         self.rede = TCPSocketServidor(ponto_acesso)
         self.processador = processador
         self.op_codes = OpCodes()
         self.loja = Loja()
-
 
     def sock_server(self):
         return self.rede.sock

@@ -1,12 +1,21 @@
 from kazoo.client import KazooClient
+import socket, pickle
 
 class Rede():
-    def __init__(self, HOST_ZOOKEPER):
+    def __init__(self, HOST_ZOOKEPER, ponto_acesso):
+        self.ponto_acesso = ponto_acesso
+        #Socket do servidor
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.sock.bind((self.ponto_acesso.endereco_ip, int(self.ponto_acesso.porto)))
+        self.sock.listen(0)
+
+        #Configura o zookeper
         self.zk = KazooClient(hosts=HOST_ZOOKEPER)
         self.id = self.connect_zookeper()
         self.antecessor = None
         self.sucessor = None
-    
+
     #Função que conecta ao zookeper
     def connect_zookeper(self):
         self.zk.start()
@@ -15,8 +24,25 @@ class Rede():
         if not self.no_existe("/chain"):
             self.create_no("/chain")
 
-        caminho = self.zk.create("/chain/server-", ephemeral=True, sequence=True)
+        ponto_acesso_bytes = pickle.dumps(self.ponto_acesso, protocol=pickle.HIGHEST_PROTOCOL)
+        caminho = self.zk.create("/chain/server-",ponto_acesso_bytes,ephemeral=True, sequence=True)
+        
         return int(caminho.split('-')[-1])
+    
+    def imprime_ip_sucessor(self):
+        filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
+        for filho in filhos:
+            print(filho)
+            if self.sucessor == int(filho.split('-')[-1]):
+                content = self.zk.get("/chain/"+filho)
+                ponto_acesso_suc = pickle.loads(content[0])
+
+        print(f"Sucessor\nIP: {ponto_acesso_suc.endereco_ip}\nPorto: {ponto_acesso_suc.porto}")
+
+    #Função que faz com que enviem a informação
+    def propaga_info(self):
+        if self.sucessor != None: #caso não sejamos a tail
+            pass
 
     #Função que verifica se o nó existe
     def no_existe(self, caminho):

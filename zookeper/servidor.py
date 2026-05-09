@@ -1,40 +1,48 @@
+from shared.socket_utilities import PontoAcesso
 from kazoo.client import KazooClient
-from rede import Rede
+from zookeper.rede import Rede
+import sys
 
-#Função que verifica a alteração
-def verifica_no():
-    pass
+def main():
+    if len(sys.argv) != 3:
+        print("Forneca o ip e o porto")
+        sys.exit(1)
 
-#Função que faz a escrita
-def escreve():
-    pass
+    try:
+        ponto_acesso = PontoAcesso(endereco_ip=sys.argv[1], porto = sys.argv[2])  
+        print("SERVIDOR> Configuracao do servidor válida. ")
 
-#Função que faz a leitura
-def leitura():
-    pass
+    except:
+        print("Erro ao criar o ponto acesso")
+        sys.exit(1)
 
-lista_compras = []
 
-HOST_ZOOKEPER = "127.0.0.1:2181"
+    lista_compras = []
 
-#cria o cliente zookeper
-rede = Rede(HOST_ZOOKEPER)
-rede.set_after_before()
+    HOST_ZOOKEPER = "127.0.0.1:2181"
 
-rede.coloca_watch("/chain", rede.verifica_chain)
+    #cria o cliente zookeper
+    rede = Rede(HOST_ZOOKEPER, ponto_acesso)
+    rede.set_after_before()
 
-print("Verificar no zookeper")
+    rede.coloca_watch("/chain", rede.verifica_chain)
 
-while True:
-    txt = input("$: ")
-    if txt == "id":
-        print("ID deste servidor: ", rede.id)
-        print("ID Antecessor: ", rede.antecessor)
-        print("ID Sucessor: ", rede.sucessor)
+    print("Verificar no zookeper")
 
-    elif txt == "quit":
-        break;
-    else:
-        print("Erro: comando inválido")
+    while True:
+        txt = input("$: ")
+        if txt == "id":
+            print("ID deste servidor: ", rede.id)
+            print("ID Antecessor: ", rede.antecessor)
+            print("ID Sucessor: ", rede.sucessor)
+        elif txt == "suc":
+            rede.imprime_ip_sucessor()
+        elif txt == "quit":
+            break;
+        else:
+            print("Erro: comando inválido")
 
-rede.disconect()
+    rede.disconect()
+    
+if __name__ == "__main__":
+    main()
