@@ -17,7 +17,6 @@ def main():
         sys.exit(1)
 
 
-    lista_compras = []
 
     HOST_ZOOKEPER = "127.0.0.1:2181"
 

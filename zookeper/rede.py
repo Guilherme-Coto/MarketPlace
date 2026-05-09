@@ -1,5 +1,5 @@
 from kazoo.client import KazooClient
-import socket, pickle
+import socket, pickle, struct
 
 class Rede():
     def __init__(self, HOST_ZOOKEPER, ponto_acesso):
@@ -15,6 +15,7 @@ class Rede():
         self.id = self.connect_zookeper()
         self.antecessor = None
         self.sucessor = None
+        self.lista_compras = [] #isto é temporário é só para mostrar que espalha
 
     #Função que conecta ao zookeper
     def connect_zookeper(self):
@@ -29,6 +30,7 @@ class Rede():
         
         return int(caminho.split('-')[-1])
     
+
     def imprime_ip_sucessor(self):
         filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
         for filho in filhos:
@@ -36,13 +38,22 @@ class Rede():
             if self.sucessor == int(filho.split('-')[-1]):
                 content = self.zk.get("/chain/"+filho)
                 ponto_acesso_suc = pickle.loads(content[0])
+                print(f"Sucessor\nIP: {ponto_acesso_suc.endereco_ip}\nPorto: {ponto_acesso_suc.porto}")
+                
 
-        print(f"Sucessor\nIP: {ponto_acesso_suc.endereco_ip}\nPorto: {ponto_acesso_suc.porto}")
+    def envia_mensagem(self, mensagem):
+        mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
+        size_bytes = struct.pack('i',len(mensagem_bytes))
 
-    #Função que faz com que enviem a informação
-    def propaga_info(self):
-        if self.sucessor != None: #caso não sejamos a tail
-            pass
+        self.sock.sendall(size_bytes) #envia o tamanho da mensagem
+        self.sock.sendall(mensagem_bytes) #envia a mensagem toda
+
+    def recebe_mensagem(self):
+        mensagem_tamanho = self.sock.recv(4) #recebe um inteiro com o tamanho a le
+        tamanho = struct.unpack('i', mensagem_tamanho)[0] #dá unpack
+
+        mensagem_bytes = self.receive_all(tamanho)
+        return mensagem_bytes
 
     #Função que verifica se o nó existe
     def no_existe(self, caminho):
@@ -60,6 +71,7 @@ class Rede():
     def conteudo_no(self, caminho, conteudo):
         self.zk.set(caminho, conteudo.encode())
 
+    #Função que define a função de watch
     def coloca_watch(self, caminho, func):
         self.zk.get_children(caminho, watch=func)
 
