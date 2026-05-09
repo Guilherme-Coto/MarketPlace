@@ -51,11 +51,19 @@ class Rede():
             id_verify = int(filho.split('-')[-1])
 
             if id_verify < self.id: #verifica o antecessor
-                self.antecessor = id_verify #define o antecessor             
+                if self.antecessor == None:
+                    self.antecessor = id_verify #define o antecessor
+                else:
+                    if id_verify > self.antecessor:
+                        self.antecessor = id_verify
+
             if id_verify > self.id:
-                self.sucessor = id_verify #define o sucessor
-                break #acaba o ciclo uma vez que 
-        
+                if self.sucessor == None:
+                    self.sucessor = id_verify #define o sucessor
+                else:
+                    if id_verify < self.sucessor:
+                        self.sucessor = id_verify
+
         # Como encontrar a head e a tail !
         #
         #filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
