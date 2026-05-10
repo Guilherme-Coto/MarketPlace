@@ -1,9 +1,15 @@
 from kazoo.client import KazooClient
-import socket, pickle, struct
+import socket, pickle, struct, ssl
 
 class Rede():
     def __init__(self, HOST_ZOOKEPER, ponto_acesso):
         self.ponto_acesso = ponto_acesso
+        #SSL
+
+        self.context = ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_SERVER)
+        self.context.verify_mode = ssl.CERT_NONE
+        self.context.load_cert_chain(certfile='zookeper/serv.crt', keyfile='zookeper/serv.key')
+
         #Socket do servidor
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -16,6 +22,8 @@ class Rede():
         self.antecessor = None
         self.sucessor = None
         self.lista_compras = [] #isto é temporário é só para mostrar que espalha
+
+        self.sslsock_ativo = None
 
     #Função que conecta ao zookeper
     def connect_zookeper(self):
@@ -41,19 +49,28 @@ class Rede():
                 print(f"Sucessor\nIP: {ponto_acesso_suc.endereco_ip}\nPorto: {ponto_acesso_suc.porto}")
                 
 
-    def envia_mensagem(self, mensagem):
+    def envia_mensagem(self, sslsock, mensagem):
         mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
         size_bytes = struct.pack('i',len(mensagem_bytes))
+        sslsock.sendall(size_bytes + mensagem_bytes)
+        #self.sock.sendall(size_bytes) #envia o tamanho da mensagem
+        #self.sock.sendall(mensagem_bytes) #envia a mensagem toda
 
-        self.sock.sendall(size_bytes) #envia o tamanho da mensagem
-        self.sock.sendall(mensagem_bytes) #envia a mensagem toda
+    def recebe_mensagem(self, sslsock):
+        mensagem_tamanho = sslsock.recv(4)
+        if not mensagem_tamanho: return None
+        tamanho = struct.unpack('i', mensagem_tamanho)[0]
 
-    def recebe_mensagem(self):
-        mensagem_tamanho = self.sock.recv(4) #recebe um inteiro com o tamanho a le
-        tamanho = struct.unpack('i', mensagem_tamanho)[0] #dá unpack
-
-        mensagem_bytes = self.receive_all(tamanho)
-        return mensagem_bytes
+        mensagem_bytes = self.receive_all(sslsock, tamanho)
+        return pickle.loads(mensagem_bytes)
+    
+    def receive_all(self, sock, tamanho):
+        data = bytearray()
+        while len(data) < tamanho:
+            packet = sock.recv(tamanho - len(data))
+            if not packet: return None
+            data.extend(packet)
+        return data
 
     #Função que verifica se o nó existe
     def no_existe(self, caminho):
@@ -104,9 +121,9 @@ class Rede():
 
         # Como encontrar a head e a tail !
         #
-        #filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
-        #self.head = int(filhos[0].split('-')[-1])
-        #self.tail = int(filhos[-1].split('-')[-1])
+        filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
+        self.head = int(filhos[0].split('-')[-1])
+        self.tail = int(filhos[-1].split('-')[-1])
 
     def disconect(self):
         self.zk.stop()
