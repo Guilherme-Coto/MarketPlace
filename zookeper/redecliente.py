@@ -31,8 +31,8 @@ class ZooKeeperClient:
             data_tail, _ = self.zk.get(f"/chain/{tail}")
 
 
-            self.head = pickle.loads(data_head)[0]
-            self.tail = pickle.loads(data_tail)[0]
+            self.head = pickle.loads(data_head)
+            self.tail = pickle.loads(data_tail)
 
             print("HEAD: ", self.head)
 
