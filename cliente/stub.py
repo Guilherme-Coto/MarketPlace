@@ -6,8 +6,8 @@ import struct, pickle #verificar se o pickle vem do stub ou rede
 
 class Stub:
 
-    def __init__(self, ponto_acesso, id_perfil, id_utilizador):
-        self.rede = TCPSocketCliente(ponto_acesso)
+    def __init__(self, ponto_acesso, id_perfil, id_utilizador, HOST_ZOOKEPER):
+        self.rede = TCPSocketCliente(ponto_acesso, HOST_ZOOKEPER)
         self.rede.criar_socket_cliente()
         self.op_codes = OpCodes()
         self.id_perfil = id_perfil
@@ -106,3 +106,9 @@ class Stub:
 
     def close(self): 
         self.rede.close_socket()
+
+
+    #Zookeper
+    
+    def set_watch(self):
+        self.rede.set_watch()

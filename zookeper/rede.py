@@ -99,6 +99,9 @@ class Rede():
     
     #Esta função atualiza a head e a tail
     def set_after_before(self):
+        self.antecessor = None
+        self.sucessor = None
+
         filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
 
         #procura o antecessor
@@ -121,10 +124,18 @@ class Rede():
 
         # Como encontrar a head e a tail !
         #
-        filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
-        self.head = int(filhos[0].split('-')[-1])
-        self.tail = int(filhos[-1].split('-')[-1])
+        #filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
+        #self.head = int(filhos[0].split('-')[-1])
+        #self.tail = int(filhos[-1].split('-')[-1])
 
     def disconect(self):
         self.zk.stop()
         self.zk.close()
+
+    #Função que retorna se este servidor é a head 
+    def is_head(self):
+        return self.antecessor == None
+    
+    #Função que retorna se este servidor é a tail
+    def is_tail(self):
+        return self.sucessor == None

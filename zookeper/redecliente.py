@@ -30,8 +30,11 @@ class ZooKeeperClient:
             data_head, _ = self.zk.get(f"/chain/{head}")
             data_tail, _ = self.zk.get(f"/chain/{tail}")
 
-            self.head = pickle.loads(data_head)
-            self.tail = pickle.loads(data_tail)
+
+            self.head = pickle.loads(data_head)[0]
+            self.tail = pickle.loads(data_tail)[0]
+
+            print("HEAD: ", self.head)
 
             print(f"\nHead {self.head.endereco_ip}:{self.head.porto}")
             print(f"Tail {self.tail.endereco_ip}:{self.tail.porto}")

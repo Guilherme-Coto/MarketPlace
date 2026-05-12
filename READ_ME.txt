@@ -7,7 +7,7 @@ Como executar o prorama:
 Vamos considerar que estamos na pasta raiz do projeto "Market Place"
 
 1. Abrir um terminal e executar o seguinte comando para abrir o servidor
-    python -m servidor.main <porto>
+    python -m servidor.main <endereço_ip> <porto>
 2. Abrir um outro terminal e executar o seguinte comando para abrir o cliente
     python -m cliente.main <porto> <id_perfil> <id_utilizador>
     Sendo que o id_perfil só pode ser igual a:
@@ -406,3 +406,11 @@ foi indicado no enunciado.
         inicial, ou seja sem categorias e produtos. Os quatro clientes iniciados mantêm-se.
     5.2. Exit
         Explicação: No terminal do servidor ao escrever "exit", o programa servidor vai fechar.        except:
+
+
+
+PERGUNTAR AO STOR:
+
+import pickle no Servidor
+onde fica os root.pem
+o zookeper é suposto ter ip fixo

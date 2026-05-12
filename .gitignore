@@ -2,3 +2,12 @@ __pycache__
 .vscode
 testes.py
 venv
+cli.crt
+cli.csr
+cli.key
+root.key
+root.pem
+root.srl
+serv.crt
+serv.csr
+serv.key

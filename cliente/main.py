@@ -24,8 +24,9 @@ def main():
 
     # TODO: chama funcoes no cliente para contactar o servidor e enviar mensagens
     #cliente = TCPSocketCliente(ponto_acesso)
+    HOST_ZOOKEPER = "127.0.0.1:2181"
     
-    stub = Stub(ponto_acesso, int(argv[2]), int(argv[3]))
+    stub = Stub(ponto_acesso, int(argv[2]), int(argv[3]), HOST_ZOOKEPER)
     intrepertador = Interpretador()
 
     while True:

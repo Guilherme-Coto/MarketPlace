@@ -7,8 +7,8 @@ from servidor.loja import Loja
 import struct, pickle
 
 class Skeleton: 
-    def __init__(self, ponto_acesso, processador):
-        self.rede = TCPSocketServidor(ponto_acesso)
+    def __init__(self, ponto_acesso, processador, HOST_ZOOKEPER):
+        self.rede = TCPSocketServidor(ponto_acesso, HOST_ZOOKEPER)
         self.processador = processador
         self.op_codes = OpCodes()
         self.loja = Loja()
@@ -98,3 +98,19 @@ class Skeleton:
 
     def reset(self):
         self.loja.reset(self.loja)
+
+    #Zookeper
+
+    def coloca_watch(self, caminho):
+        self.rede.coloca_watch(caminho)
+
+    def set_after_before(self):
+        self.rede.set_after_before()
+
+    #Função que chama a rede para ver se é o servidor é head
+    def is_head(self):
+        return self.is_head()
+    
+    #Função que chama a rede para ver se é o servidor é tail
+    def is_tail(self):
+        return self.is_tail()
