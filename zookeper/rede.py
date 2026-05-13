@@ -1,29 +1,43 @@
 from kazoo.client import KazooClient
 import socket, pickle, struct, ssl
+import threading
 
 class Rede():
     def __init__(self, HOST_ZOOKEPER, ponto_acesso):
         self.ponto_acesso = ponto_acesso
+        
         #SSL
-
         self.context = ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_SERVER)
         self.context.verify_mode = ssl.CERT_NONE
         self.context.load_cert_chain(certfile='zookeper/serv.crt', keyfile='zookeper/serv.key')
 
-        #Socket do servidor
+        #SSL para interno
+        self.context_int = ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_SERVER)
+        self.context_int.verify_mode = ssl.CERT_NONE
+        self.context.check_hostname = False
+        self.context_int.load_cert_chain(certfile='zookeper/serv.crt', keyfile='zookeper/serv.key')
+
+        #Socket do servidor para receber
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.sock.bind((self.ponto_acesso.endereco_ip, int(self.ponto_acesso.porto)))
         self.sock.listen(0)
 
+        #Socket do cliente para enviar
+        self.sock_int = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock_int.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+       
         #Configura o zookeper
         self.zk = KazooClient(hosts=HOST_ZOOKEPER)
         self.id = self.connect_zookeper()
         self.antecessor = None
         self.sucessor = None
+
         self.lista_compras = [] #isto é temporário é só para mostrar que espalha
 
         self.sslsock_ativo = None
+
+
 
     #Função que conecta ao zookeper
     def connect_zookeper(self):
@@ -47,22 +61,88 @@ class Rede():
                 content = self.zk.get("/chain/"+filho)
                 ponto_acesso_suc = pickle.loads(content[0])
                 print(f"Sucessor\nIP: {ponto_acesso_suc.endereco_ip}\nPorto: {ponto_acesso_suc.porto}")
-                
 
-    def envia_mensagem(self, sslsock, mensagem):
+#    def envia_mensagem(self, mensagem):
+#        mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
+#        size_bytes = struct.pack('i',len(mensagem_bytes))
+#        #sslsock.sendall(size_bytes + mensagem_bytes)
+#         self.sock.sendall(size_bytes) #envia o tamanho da mensagem
+#        self.sock.sendall(mensagem_bytes) #envia a mensagem toda
+
+#    def envia_mensagem_servidor(self, mensagem):
+#        mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
+#        size_bytes = struct.pack('i',len(mensagem_bytes))
+#        #sslsock.sendall(size_bytes + mensagem_bytes)
+#        self.sock_int.sendall(size_bytes + mensagem_bytes)
+
+
+#   def recebe_mensagem(self):
+        #mensagem_tamanho = sslsock.recv(4)
+#        mensagem_tamanho = self.sock.recv(4)  
+#        if not mensagem_tamanho: return None
+#        tamanho = struct.unpack('i', mensagem_tamanho)[0]
+
+#        mensagem_bytes = self.receive_all(tamanho)
+#        return pickle.loads(mensagem_bytes)
+    
+#    def recebe_mensagem_servidor(self):
+        #mensagem_tamanho = sslsock.recv(4)
+#        mensagem_tamanho = self.sock.recv(4)
+#       if not mensagem_tamanho: return None
+#        tamanho = struct.unpack('i', mensagem_tamanho)[0]
+
+#        mensagem_bytes = self.receive_all(self.sock, tamanho)
+#        mensagem = self.propaga_info(pickle.loads(mensagem_bytes))
+#        return mensagem     
+   
+    # Altera para receber o socket da conexão (sslsock ou conn)
+    def envia_mensagem(self, socket_destino, mensagem):
         mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
-        size_bytes = struct.pack('i',len(mensagem_bytes))
-        sslsock.sendall(size_bytes + mensagem_bytes)
-        #self.sock.sendall(size_bytes) #envia o tamanho da mensagem
-        #self.sock.sendall(mensagem_bytes) #envia a mensagem toda
+        size_bytes = struct.pack('i', len(mensagem_bytes))
+        socket_destino.sendall(size_bytes + mensagem_bytes)
 
-    def recebe_mensagem(self, sslsock):
-        mensagem_tamanho = sslsock.recv(4)
+    def recebe_mensagem(self, socket_origem):
+        mensagem_tamanho = socket_origem.recv(4)  
         if not mensagem_tamanho: return None
         tamanho = struct.unpack('i', mensagem_tamanho)[0]
-
-        mensagem_bytes = self.receive_all(sslsock, tamanho)
+        
+        # Ajusta o teu receive_all para aceitar o socket também
+        mensagem_bytes = self.receive_all(socket_origem, tamanho)
         return pickle.loads(mensagem_bytes)
+
+    def receive_all(self, sock, tamanho):
+        data = bytearray()
+        while len(data) < tamanho:
+            packet = sock.recv(tamanho - len(data))
+            if not packet: return None
+            data.extend(packet)
+        return data
+
+    def propaga_info(self, mensagem):
+        if self.sucessor is not None:
+            filhos = self.zk.get_children("/chain")
+            for filho in filhos:
+                if int(filho.split('-')[-1]) == self.sucessor:
+                    dados, stat = self.zk.get(f"/chain/{filho}")
+                    ponto_suc = pickle.loads(dados)
+
+                    try:
+                        context_cliente = ssl.create_default_context()
+                        context_cliente.check_hostname = False
+                        context_cliente.verify_mode = ssl.CERT_NONE
+
+                        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                            with context_cliente.wrap_socket(s) as ss:
+                                ss.connect((ponto_suc.endereco_ip, int(ponto_suc.porto)))
+                                mensagem_chain = {"tipo": "S", "dados": mensagem}
+                                self.envia_mensagem(ss, mensagem_chain)
+                                print(f"Propagado para sucessor {self.sucessor}")
+                    except Exception as e:
+                        print(f"Erro na propagação: {e}")
+                    break
+        else:
+            print("Sou a tail, propagação completa.")
+        return True
     
     def receive_all(self, sock, tamanho):
         data = bytearray()
@@ -122,16 +202,6 @@ class Rede():
                     if id_verify < self.sucessor:
                         self.sucessor = id_verify
 
-        # Como encontrar a head e a tail !
-        #
-        #filhos = self.zk.get_children("/chain") #retorna o nome dos nós filhos
-        #self.head = int(filhos[0].split('-')[-1])
-        #self.tail = int(filhos[-1].split('-')[-1])
-
-    def disconect(self):
-        self.zk.stop()
-        self.zk.close()
-
     #Função que retorna se este servidor é a head 
     def is_head(self):
         return self.antecessor == None
@@ -139,3 +209,12 @@ class Rede():
     #Função que retorna se este servidor é a tail
     def is_tail(self):
         return self.sucessor == None
+
+    def disconect(self):
+        self.zk.stop()
+        self.zk.close()
+
+
+    def adiciona_lista(self):
+        self.lista_compras.append(len(self.lista_compras))
+        print("Lista_atual", self.lista_compras)

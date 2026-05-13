@@ -2,21 +2,27 @@ from shared.socket_utilities import PontoAcesso
 from kazoo.client import KazooClient
 from zookeper.rede import Rede
 import sys, ssl
+import socket
+import threading
 
 def main():
-    if len(sys.argv) != 3:
-        print("Forneca o ip e o porto")
+    if len(sys.argv) != 2:
+        print("Forneca o porto")
         sys.exit(1)
 
     try:
-        ponto_acesso = PontoAcesso(endereco_ip=sys.argv[1], porto = sys.argv[2])  
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        #vai buscar o ip da máquina
+        s.connect(('8.8.8.8', 80))
+        ip = s.getsockname()[0]
+        ponto_acesso = PontoAcesso(endereco_ip=ip, porto = sys.argv[1])  
+        print("SERVIDOR>IP da máquina: ", ip)
         print("SERVIDOR> Configuracao do servidor válida. ")
-
-    except:
-        print("Erro ao criar o ponto acesso")
+    except Exception as e:
+        print("Erro ao criar o ponto acesso", e)
         sys.exit(1)
-
-
+    finally:
+        s.close()
 
     HOST_ZOOKEPER = "127.0.0.1:2181"
 
@@ -31,33 +37,47 @@ def main():
     rede.coloca_watch("/chain", rede.verifica_chain)
 
     print("Verificar no zookeper")
+    
 
-    while True:
-        
-        #txt = input("$: ")
-        #if txt == "id":
-        #    print("ID deste servidor: ", rede.id)
-        #    print("ID Antecessor: ", rede.antecessor)
-        #    print("ID Sucessor: ", rede.sucessor)
-        #elif txt == "suc":
-        #    rede.imprime_ip_sucessor()
-        #elif txt == "quit":
-        #    break;
-        #else:
-        #    print("Erro: comando inválido")
-        conn, addr = rede.sock.accept()
-        try:
-            with context.wrap_socket(conn, server_side=True) as sslsock:
-                msg = rede.recebe_mensagem(sslsock)
-                if msg:
-                    print(f"Recebi: {msg}")
-                    rede.envia_mensagem(sslsock, "OK")
-        except:
-            print("NOK")
-
-
+    t1 = threading.Thread(target=trata_conexoes, args=(rede,))
+    t1.start()
+    t1.join()
+    rede.disconect()
 
     rede.disconect()
-    
+
+def trata_conexoes(rede):
+    while True:
+        conn, addr = rede.sock.accept()
+        # Lança uma thread por conexão para não bloquear
+        t = threading.Thread(target=trata_conn, args=(rede, conn))
+        t.daemon = True
+        t.start()
+
+def trata_conn(rede, conn):
+    try:
+        with rede.context.wrap_socket(conn, server_side=True) as sslsock:
+            msg = rede.recebe_mensagem(sslsock)
+            if not msg:
+                return
+
+            tipo = msg.get("tipo")
+            dados = msg.get("dados")
+
+            if tipo == "C":
+                print(f"Recebi do cliente: {dados}")
+                rede.adiciona_lista()
+                rede.propaga_info(dados)
+                rede.envia_mensagem(sslsock, "OK")
+
+            elif tipo == "S":
+                print(f"CHAIN> Recebido do antecessor: {dados}")
+                rede.adiciona_lista()
+                rede.propaga_info(dados)
+                rede.envia_mensagem(sslsock, "OK")
+
+    except Exception as e:
+        print(f"Erro na conexão: {e}")
+               
 if __name__ == "__main__":
     main()

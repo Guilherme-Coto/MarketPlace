@@ -50,11 +50,14 @@ class ZooKeeperClient:
         with socket.create_connection((tipo.endereco_ip, int(tipo.porto)), timeout=5) as sock:
                 with self.context.wrap_socket(sock, server_hostname='localhost') as sslsock:
                     
-                    m_bytes = pickle.dumps(comando, protocol=pickle.HIGHEST_PROTOCOL)
+                    # Envolve o comando no dicionário com tipo "C" de cliente
+                    mensagem = {"tipo": "C", "dados": comando}
+                    
+                    m_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL)
                     sslsock.sendall(struct.pack('i', len(m_bytes)) + m_bytes)
                     
                     return self.receber_resposta(sslsock)
-
+                
     def receber_resposta(self, sslsock, tamanho_header=4):
         mensagem_tamanho_bytes = self.receive_all(sslsock, tamanho_header)
         tamanho = struct.unpack('i', mensagem_tamanho_bytes)[0]
