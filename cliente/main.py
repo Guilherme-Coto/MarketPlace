@@ -22,11 +22,10 @@ def main():
         print("CLIENTE>", e)
         sys.exit(1) 
 
-    # TODO: chama funcoes no cliente para contactar o servidor e enviar mensagens
-    #cliente = TCPSocketCliente(ponto_acesso)
+    #IP e porto do zookeper
     HOST_ZOOKEPER = "127.0.0.1:2181"
-    
-    stub = Stub(ponto_acesso, int(argv[2]), int(argv[3]), HOST_ZOOKEPER)
+
+    stub = Stub(None, int(argv[2]), int(argv[3]), HOST_ZOOKEPER)
     intrepertador = Interpretador()
 
     while True:
@@ -34,14 +33,14 @@ def main():
                 erro = PerfilInvalido(argv[2])
                 print("CLIENTE>", erro.msg)
                 sys.exit(1)
-                
+
         comando = input("CLIENTE> Escreva mensagem>")
 
         if comando.strip().upper()== "exit":
             sys.exit(1)
         try:
-            resposta = stub.processa(comando)
-            output = intrepertador.recebe_resposta(resposta)
+            resposta = stub.processa(comando) #vai enviar o comando para o stub
+            output = intrepertador.recebe_resposta(resposta) #transforma a resposta em output para o cliente
             print('ClIENTE> %s' % output )
         except TimeoutError:
             erro = TimeoutComunicacao()
@@ -52,6 +51,8 @@ def main():
             sys.exit(1)
         except (ExcepcaoNegocio, ExcepcaoValidacao, ExcepcaoComando, ExcepcaoInterna) as e:
             print("CLIENTE>", e.msg)
+        except KeyboardInterrupt:
+            print("CLIENTE> O cliente foi interrompido por ação do mesmo.")
 
     stub.close()
 

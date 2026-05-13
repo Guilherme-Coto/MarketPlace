@@ -38,11 +38,13 @@ class TCPSocketServidor:
 
         self.sslsock_ativo = None
 
+    #função que adiciona um cliente ao servidor
     def adicionar_cliente(self):
         (conn_sock, (addr, port)) = self.sock.accept()
         print('SERVIDOR> Servidor ligado a %s no porto %s' % (addr, port))
         return conn_sock
 
+    #função que recebe o comando 
     def recebe_comando(self, cliente):
         mensagem_tamanho = cliente.recv(4) #recebe um inteiro com o tamanho a ler
 
@@ -135,26 +137,10 @@ class TCPSocketServidor:
             data_sucessor, _ = self.zk.get(caminho)
             ip_sucessor = pickle.loads(data_sucessor)
 
-        #se não for a head
-        #if self.antecessor != None: 
-            #print("Não sou a head!")
-            #self.sock.close()
-            #self.sock.bind((ip_antecessor.endereco_ip, int(ip_antecessor.ponto_acesso.porto)))
-            #self.sock.listen(0)
-            #self.propaga_loja()
 
     #Função que verifica se o nó existe
     def no_existe(self, caminho):
         return self.zk.exists(caminho) is not None
-    
-    #Função que propaga a loja , deve receber a loja em bytes
-    def propaga_loja(self, loja_bytes):
-        if self.sucessor != None: #se não for o sucessor
-            pass
-        elif self.antecessor != None:
-            pass
-        else:
-            self.sock
     
     #Função que retorna se este servidor é a head 
     def is_head(self):
@@ -163,3 +149,34 @@ class TCPSocketServidor:
     #Função que retorna se este servidor é a tail
     def is_tail(self):
         return self.sucessor == None
+    
+    #Função da rede que propaga a informação
+    def propaga_info(self, mensagem):
+        if self.sucessor is not None:
+            filhos = self.zk.get_children("/chain") #vai buscar os filhos da chain
+            for filho in filhos:
+                if int(filho.split('-')[-1]) == self.sucessor:
+                    dados, _ = self.zk.get(f"/chain/{filho}")
+                    sucessor = pickle.loads(dados) #vai buscar o ip e porto do sucessor
+
+                    try:
+                        #SSL do socket interno 
+                        context_cliente = ssl.create_default_context()
+                        context_cliente.check_hostname = False
+                        context_cliente.verify_mode = ssl.CERT_NONE
+
+                        #abre uma conexão para o próximo servidor
+                        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                            with context_cliente.wrap_socket(s) as ss: #envolve com o ssl
+                                ss.connect((sucessor.endereco_ip, int(sucessor.porto))) #conecta ao servidor sucessor
+                                mensagem_bytes = pickle.dumps(mensagem, protocol=pickle.HIGHEST_PROTOCOL) 
+                                ss.sendall(struct.pack('i', len(mensagem_bytes)) + mensagem_bytes) #envia a mensagem
+                                tamanho = struct.unpack('i', ss.recv(4))[0] #recebe a mensagem
+                                self.receive_all(ss, tamanho)
+                                print(f"Propagado para sucessor {self.sucessor}") #informa que a mensagem foi passa adiante
+                    except Exception as e:
+                        print(f"Erro na propagação: {e}")
+                    break
+        else:
+            print("Sou a tail, propagação completa.") #se for a tail informa que chegou ao fim
+            return True

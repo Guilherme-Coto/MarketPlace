@@ -1,14 +1,13 @@
-#Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
 import sys
+import threading, socket
 from servidor.processador import Processador
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
 from shared.socket_utilities import PontoAcesso
-from select import select
 from servidor.skeleton import Skeleton
 
 def main():
-    if len(sys.argv) != 3:
-        print("SERVIDOR> Uso: python -m servidor.main <endereço_ip> <porto>")
+    if len(sys.argv) != 2:
+        print("SERVIDOR> Uso: python -m servidor.main <porto>")
         sys.exit(1)
 
     HOST_ZOOKEPER = "127.0.0.1:2181"
@@ -16,44 +15,51 @@ def main():
     processador = Processador()    
 
     try:
-        ponto_acesso = PontoAcesso(endereco_ip=sys.argv[1], porto = sys.argv[2])  
-        print("SERVIDOR> Configuracao do servidor válida. ")
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        #vai buscar o ip da máquina
+        s.connect(('8.8.8.8', 80))
+        ip = s.getsockname()[0]
+        ponto_acesso = PontoAcesso(endereco_ip=ip, porto = sys.argv[1])  
+        print("SERVIDOR> Configuracao do servidor válida.")
     except ExcepcaoConfiguracaoInvalida as e:
         print("SERVIDOR>", e)
         sys.exit(1)
 
     skeleton = Skeleton(ponto_acesso, processador, HOST_ZOOKEPER)
-    
-    socket_servidor = skeleton.sock_server()
-    listen_sockets = [socket_servidor, sys.stdin] #socket de escuta
-
     skeleton.set_after_before()
     skeleton.coloca_watch("/chain")
 
-    while True: 
-        if skeleton.is_head: #só entra neste processo caso o servidor seja a head
-            ready,_,_ = select(listen_sockets, [], [])
+    #esta thread aceita conexões
+    t_rede = threading.Thread(target=aceita_conexoes, args=(skeleton,), daemon=True)
+    t_rede.start()
 
-            for fd in ready:
-                if fd == socket_servidor:
-                    listen_sockets.append(skeleton.accept()) #aceita a ligação
-                elif fd == sys.stdin:
-                    comando = sys.stdin.readline().strip().upper()
-                    if comando == "EXIT":
-                        print("SERVIDOR> A encerrar...")
-                        for s in listen_sockets:
-                            s.close()
-                        sys.exit(0)
-                    elif comando == "RESET":
-                        print("SERVIDOR> A loja fez reset")
-                        skeleton.reset()
-                    
-                else:
-                    print("SERVIDOR> Servidor pronto para receber comandos simulado. ")
-                    comando = skeleton.processa(fd) #recebe o pedido e processa-o
-                    if not comando:
-                        fd.close()
-                        listen_sockets.remove(fd)
+    while True:
+        comando = sys.stdin.readline().strip().upper()
+        if comando == "EXIT":
+            print("SERVIDOR> A encerrar...")
+            skeleton.disconect()
+            sys.exit(0)
+        elif comando == "RESET":
+            print("SERVIDOR> A loja fez reset")
+            skeleton.reset()
+
+#função responsável por aceitar as conexões
+def aceita_conexoes(skeleton):
+    while True:
+        conn, addr = skeleton.rede.sock.accept()
+        t = threading.Thread(target=trata_conn, args=(skeleton, conn), daemon=True)
+        t.start()
+
+#função que faz o tratamento da conexão
+def trata_conn(skeleton, conn):
+    try:
+        with skeleton.rede.context.wrap_socket(conn, server_side=True) as sslsock:
+            while True: #faz com que a conexão fique aberta com o cliente
+                resultado = skeleton.processa(sslsock) #processa o resultado
+                if not resultado: #caso não receba nada fecha a conexão 
+                    break #isto vai acontecer com a conexão com os outros servidores
+    except Exception as e:
+        pass #se meter o print às vezes imprime umas exceções mas não terminam
 
 if __name__ == "__main__":
     main()

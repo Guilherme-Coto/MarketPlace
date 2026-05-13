@@ -57,7 +57,7 @@ class ZooKeeperClient:
                     sslsock.sendall(struct.pack('i', len(m_bytes)) + m_bytes)
                     
                     return self.receber_resposta(sslsock)
-                
+                    
     def receber_resposta(self, sslsock, tamanho_header=4):
         mensagem_tamanho_bytes = self.receive_all(sslsock, tamanho_header)
         tamanho = struct.unpack('i', mensagem_tamanho_bytes)[0]

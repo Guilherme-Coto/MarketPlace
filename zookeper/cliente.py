@@ -30,7 +30,6 @@ def main():
         # Aqui podes passar a string ou a lista de argumentos conforme o teu Stub
         resposta = redecliente.enviar_comando(txt, escrita=escrita)
 
-
         print(f"resposta> {resposta}")
 
     redecliente.close()
