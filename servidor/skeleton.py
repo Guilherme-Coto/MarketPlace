@@ -12,6 +12,11 @@ class Skeleton:
         self.processador = processador
         self.op_codes = OpCodes()
         self.loja = Loja()
+        self.rede.set_loja_callback(self.atualiza_loja)
+
+    def atualiza_loja(self, loja_nova):
+        self.loja = loja_nova
+        print("Loja sincronizada com sucesso.")
 
     #função que retorna o socket do servidor
     def sock_server(self):
@@ -36,6 +41,10 @@ class Skeleton:
 
         tipo = mensagem.get("tipo") if isinstance(mensagem, dict) else None
         dados = mensagem.get("dados") if isinstance(mensagem, dict) else mensagem
+
+        if tipo == "SYNC":
+            self.envia(cliente, self.loja)
+            return True
 
         #PODES USAR ISTO PARA DISTINGUIR ESCRITAS E LEITURAS PAAAAAAAAAAAA (ja deixei estes ifs por isso)
         if tipo == "S": #o pedido veio dum servidor
