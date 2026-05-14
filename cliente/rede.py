@@ -23,14 +23,25 @@ class TCPSocketCliente:
         self.set_watch() #chama a primeira função watch
 
     #função que cria o socket que vai conectar ao servidor
-    def criar_socket_cliente(self):
+    def criar_socket_cliente(self, tipo=None):
+        if tipo is None:
+            tipo = self.head
+
+        if self.sock:
+                self.sock.close()
+
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock = self.context.wrap_socket(s, server_hostname='localhost')
-        self.sock.connect((self.head.endereco_ip, int(self.head.porto)))
+        self.sock.connect((tipo.endereco_ip, int(tipo.porto)))
 
     #função que envia o comando
-    def enviar_comando(self, size_bytes, msg_bytes):
-        self.sock.sendall(size_bytes + msg_bytes)
+    def enviar_comando(self, payload, tipo):
+        self.criar_socket_cliente(tipo)
+        mensagem_bytes = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+
+        size_bytes = struct.pack('i', len(mensagem_bytes))
+            
+        self.sock.sendall(size_bytes + mensagem_bytes)
 
     #função que recebe a mensagem do servidor
     def recebe_mensagem(self):
@@ -77,12 +88,14 @@ class TCPSocketCliente:
         print("CLIENTE> Reconectado à nova head.")
 
     #função que fecha o socket
-    def close_socket(self):
-        self.sock.close()
+    def close(self):
+        self.zk.stop()
+        self.zk.close()
 
     #função que trata de receber todos os dados da mensagem
     def receive_all(self, sock, tamanho):
-        mensagem_bytes = b''
-        while len(mensagem_bytes) < tamanho:
-            mensagem_bytes += sock.recv(tamanho - len(mensagem_bytes))
-        return mensagem_bytes
+        dados = bytearray()
+        while len(dados) < tamanho:
+            packet = sock.recv(tamanho - len(dados))
+            dados.extend(packet)
+        return dados
