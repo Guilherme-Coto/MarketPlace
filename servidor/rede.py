@@ -207,7 +207,6 @@ class TCPSocketServidor:
             return True
         
     def pede_loja_ao_antecessor(self, ponto_acesso_antecessor):
-        """Conecta ao antecessor e pede uma cópia do estado da loja"""
         try:
             context_cliente = ssl.create_default_context()
             context_cliente.check_hostname = False
@@ -218,7 +217,7 @@ class TCPSocketServidor:
                     ss.connect((ponto_acesso_antecessor.endereco_ip,
                                 int(ponto_acesso_antecessor.porto)))
                     
-                    # Envia pedido especial de sincronização
+                    # Envia pedido sincronização
                     pedido = pickle.dumps({"tipo": "SYNC"}, protocol=pickle.HIGHEST_PROTOCOL)
                     ss.sendall(struct.pack('i', len(pedido)) + pedido)
                     
@@ -233,5 +232,4 @@ class TCPSocketServidor:
             return None
 
     def set_loja_callback(self, callback):
-        """Guarda a referência à função que atualiza a loja no skeleton"""
         self.loja_callback = callback
