@@ -7,6 +7,7 @@ import pickle #perguntar ao stor se posso ter aqui o pickle !!!!!!!!!!!!!!!!!!!!
 from shared.socket_utilities import PontoAcesso
 from servidor.processador import Processador
 from kazoo.client import KazooClient
+from kazoo.exceptions import NoNodeError
 
 
 class TCPSocketServidor:
@@ -25,16 +26,23 @@ class TCPSocketServidor:
         self.sock.bind((self.ponto_acesso.endereco_ip, int(self.ponto_acesso.porto)))
         self.sock.listen(0)
 
+        num_cert = str(self.ponto_acesso.porto)[-1] 
+    
+        cert_path = f'servidor/certificados/serv{num_cert}.crt'
+        key_path = f'servidor/certificados/serv{num_cert}.key'
+
         #SSL
         self.context = ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_SERVER)
         self.context.verify_mode = ssl.CERT_NONE
-        self.context.load_cert_chain(certfile='servidor/serv.crt', keyfile='servidor/serv.key')
+        self.context.load_cert_chain(certfile=cert_path, keyfile=key_path)
 
         #Configura o zookeper
         self.zk = KazooClient(hosts=HOST_ZOOKEPER)
         self.id = self.connect_zookeper()
         self.antecessor = None
         self.sucessor = None
+
+        self.atualizado = False
 
         self.sslsock_ativo = None
 
@@ -126,17 +134,33 @@ class TCPSocketServidor:
 
         #vai buscar o ip do antecessor
         if self.antecessor is not None:
-            caminho = f"/chain/server-{str(self.antecessor).zfill(10)}"
-            data_antecessor, _ = self.zk.get(caminho)
-            ip_antecessor = pickle.loads(data_antecessor)
+            try:
+                caminho = f"/chain/server-{str(self.antecessor).zfill(10)}"
+                data_antecessor, _ = self.zk.get(caminho)
+                ip_antecessor = pickle.loads(data_antecessor)
+                if not self.atualizado:
+                    loja = self.pede_loja_ao_antecessor(ip_antecessor)
+                    if loja is not None:
+                        self.loja_callback(loja)  # callback definida no skeleton
+                    self.atualizado = True
+            except NoNodeError:
+                print(f"Antecessor {self.antecessor} já não existe, a recalcular...")
+                self.antecessor = None
+                self.set_after_before()
+                return
 
         #vai buscar o ip do sucessor
         if self.sucessor is not None:
-            caminho = f"/chain/server-{str(self.sucessor).zfill(10)}"
-            data_sucessor, _ = self.zk.get(caminho)
-            ip_sucessor = pickle.loads(data_sucessor)
-        
-
+            try:
+                caminho = f"/chain/server-{str(self.sucessor).zfill(10)}"
+                data_sucessor, _ = self.zk.get(caminho)
+                ip_sucessor = pickle.loads(data_sucessor)
+            except NoNodeError:
+                print(f"Sucessor {self.sucessor} já não existe, a recalcular...")
+                self.sucessor = None
+                self.set_after_before()  # recalcula com a chain atualizada
+                return
+            
     #Função que verifica se o nó existe
     def no_existe(self, caminho):
         return self.zk.exists(caminho) is not None
@@ -179,3 +203,31 @@ class TCPSocketServidor:
         else:
             print("Sou a tail, propagação completa.") #se for a tail informa que chegou ao fim
             return True
+        
+    def pede_loja_ao_antecessor(self, ponto_acesso_antecessor):
+        try:
+            context_cliente = ssl.create_default_context()
+            context_cliente.check_hostname = False
+            context_cliente.verify_mode = ssl.CERT_NONE
+
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                with context_cliente.wrap_socket(s) as ss:
+                    ss.connect((ponto_acesso_antecessor.endereco_ip,
+                                int(ponto_acesso_antecessor.porto)))
+                    
+                    # Envia pedido sincronização
+                    pedido = pickle.dumps({"tipo": "SYNC"}, protocol=pickle.HIGHEST_PROTOCOL)
+                    ss.sendall(struct.pack('i', len(pedido)) + pedido)
+                    
+                    # Recebe a loja serializada
+                    tamanho = struct.unpack('i', ss.recv(4))[0]
+                    dados = self.receive_all(ss, tamanho)
+                    loja = pickle.loads(dados)
+                    print("Estado da loja recebido do antecessor.")
+                    return loja
+        except Exception as e:
+            print(f"Erro ao pedir loja ao antecessor: {e}")
+            return None
+
+    def set_loja_callback(self, callback):
+        self.loja_callback = callback

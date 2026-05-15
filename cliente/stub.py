@@ -25,25 +25,29 @@ class Stub:
 
         try:
             comando = partes_mensagem[0].upper()
+            head = comando in ["CRIA_CATEGORIA", "REMOVE_CATEGORIA", "CRIA_PRODUTO", "AUMENTA_STOCK_PRODUTO", "ATULIZA_PRECO_PRODUTO", "CRIA_CLIENTE", "ADICIONA_PRODUTO_CARRINHO", "REMOVE_PRODUTO_CARRINHO", "CHECKOUT_CARRINHO"]
             codigo = self.op_codes.getCodigoPorComando(comando)
             mensagem = [codigo, partes_mensagem[1:], self.id_perfil, self.id_utilizador]
             
+            if head:
+                tipo = self.rede.head
+            else:
+                tipo = self.rede.tail
+
             # a estrutura da mensagem é:
             # [codigo pedido,[argumentos], id_perfil, id_utilizador]
             payload = {"tipo": "C", "dados": mensagem} #é definida o tipo C porque é uma mensagem do cliente
             
-            mensagem_bytes = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
-            size_bytes = struct.pack('i', len(mensagem_bytes))
 
-            self.rede.enviar_comando(size_bytes, mensagem_bytes) #envia a mensagem para a rede
+            self.rede.enviar_comando(payload, tipo) #envia a mensagem para a rede
         except KeyError:
             raise ComandoDesconhecido(comando)
         except BrokenPipeError:
             raise LigacaoInterrompida()
         except IndexError:
             raise TamanhoMensagemInvalido()
-        except AttributeError:
-            raise SerilizacaoInvalida()
+        #except AttributeError:
+        #    raise SerilizacaoInvalida()
         
     def recebe(self): 
         try: 
