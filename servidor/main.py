@@ -6,11 +6,11 @@ from shared.socket_utilities import PontoAcesso
 from servidor.skeleton import Skeleton
 
 def main():
-    if len(sys.argv) != 2:
-        print("SERVIDOR> Uso: python -m servidor.main <porto> <ipzookeper:porto>")
+    if len(sys.argv) != 3:
+        print("SERVIDOR> Uso: python -m servidor.main <porto> <zookeeper>")
         sys.exit(1)
 
-    HOST_ZOOKEPER = "127.0.0.1:2181"
+    HOST_ZOOKEPER = sys.argv[2]
 
     processador = Processador()    
 

@@ -26,6 +26,7 @@ class Loja:
         # TODO: MUITO IMPORTANTE Completar esta funcao para Testes Unitários puderem executar sem problemas
         Produto._contador_global = 1
         Cliente._contador_global = 1
+        Encomenda._contador_global = 1
         self._categorias = {}
         self._clientes = {}
         self._produtos = {}
@@ -33,6 +34,22 @@ class Loja:
         self.insere_clientes_iniciais() #chama a função dos clientes quando a loja é iniciada
 
 
+    def atualiza(self):
+        ids_categorias = list(self._categorias.keys())
+        if len(ids_categorias) > 0:
+            Categoria._contador_global = ids_categorias[-1] + 1
+
+        ids_produto = list(self._produtos.keys())
+        if len(ids_produto) > 0:
+            Produto._contador_global = ids_produto[-1] + 1
+
+        ids_cliente = list(self._clientes.keys())
+        if len(ids_cliente) > 0:
+            Cliente._contador_global = ids_cliente[-1] + 1
+
+        ids_encomendas = list(self._encomendas.keys())
+        if len(ids_encomendas) > 0:
+            Encomenda._contador_global = ids_encomendas[-1] + 1
 
     def validar_nome(self, nome):
         if nome == "":
@@ -112,6 +129,7 @@ class Loja:
             raise CategoriaNaoExiste(nome_categoria) #lança uma exceção caso a categoria não exista
 
         if self.obter_id_produto(nome_produto) is not None:
+            print("O PRODUTO JA EXISTE")
             raise ProdutoJaExiste(nome_produto) #lança uma exceção caso o produto já exista
 
         if nome_produto == "":

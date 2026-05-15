@@ -9,8 +9,8 @@ from cliente.stub import Stub
 from cliente.interpretador import Interpretador
 
 def main():
-    if len(argv) != 4:
-        print("CLIENTE> Uso: python -m cliente.main <porto> <id_perfil> <id_utilizador>")
+    if len(argv) != 5:
+        print("CLIENTE> Uso: python -m cliente.main <porto> <zookeper> <id_perfil> <id_utilizador>")
         sys.exit(1)
 
     try: 
@@ -27,14 +27,14 @@ def main():
         sys.exit(1) 
 
     #IP e porto do zookeper
-    HOST_ZOOKEPER = "127.0.0.1:2181"
+    HOST_ZOOKEPER = sys.argv[2]
 
-    stub = Stub(ponto_acesso, int(argv[2]), int(argv[3]), HOST_ZOOKEPER)
+    stub = Stub(ponto_acesso, int(argv[3]), int(argv[4]), HOST_ZOOKEPER)
     intrepertador = Interpretador()
 
     while True:
-        if int(argv[2]) is None or not (0 <= int(argv[2]) <= 3):
-                erro = PerfilInvalido(argv[2])
+        if int(argv[3]) is None or not (0 <= int(argv[3]) <= 3):
+                erro = PerfilInvalido(argv[3])
                 print("CLIENTE>", erro.msg)
                 sys.exit(1)
 

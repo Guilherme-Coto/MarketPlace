@@ -5,6 +5,7 @@ from shared.excepcoes_shared import OpCodes
 from shared.excepcoes_shared import OperacaoNaoAutorizada, UtilizadorNaoAutenticado, SerilizacaoInvalida, DesserializacaoInvalida, UtilizadorInvalido, PedidoNaoELista
 from servidor.loja import Loja
 import struct, pickle
+import copy
 
 class Skeleton: 
     def __init__(self, ponto_acesso, processador, HOST_ZOOKEPER):
@@ -16,6 +17,7 @@ class Skeleton:
 
     def atualiza_loja(self, loja_nova):
         self.loja = loja_nova
+        self.loja.atualiza()
         print("Loja sincronizada com sucesso.")
 
     #função que retorna o socket do servidor
@@ -43,7 +45,7 @@ class Skeleton:
         dados = mensagem.get("dados") if isinstance(mensagem, dict) else mensagem
 
         if tipo == "SYNC":
-            self.envia(cliente, self.loja)
+            self.envia(cliente, copy.deepcopy(self.loja))
             return True
 
         #PODES USAR ISTO PARA DISTINGUIR ESCRITAS E LEITURAS PAAAAAAAAAAAA (ja deixei estes ifs por isso)
@@ -127,6 +129,7 @@ class Skeleton:
     #função que reseta a loja
     def reset(self):
         self.loja.reset(self.loja)
+
 
     #Zookeper
     def coloca_watch(self, caminho):
