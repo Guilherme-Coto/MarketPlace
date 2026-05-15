@@ -10,7 +10,6 @@ class Stub:
         self.rede = TCPSocketCliente(ponto_acesso, HOST_ZOOKEPER)
         if self.rede.head is None:
             raise Exception("Nenhum servidor disponível na chain")
-        self.rede.criar_socket_cliente()
         self.op_codes = OpCodes()
         self.id_perfil = id_perfil
         self.id_utilizador = id_utilizador
@@ -20,38 +19,27 @@ class Stub:
         resposta_str = self.recebe()
         return resposta_str
 
-    def envia(self, msg_str): 
+    def envia(self, msg_str):
         partes_mensagem = msg_str.split()
-
         try:
             comando = partes_mensagem[0].upper()
             head = comando in ["CRIA_CATEGORIA", "REMOVE_CATEGORIA", "CRIA_PRODUTO", "AUMENTA_STOCK_PRODUTO", "ATULIZA_PRECO_PRODUTO", "CRIA_CLIENTE", "ADICIONA_PRODUTO_CARRINHO", "REMOVE_PRODUTO_CARRINHO", "CHECKOUT_CARRINHO"]
             codigo = self.op_codes.getCodigoPorComando(comando)
             mensagem = [codigo, partes_mensagem[1:], self.id_perfil, self.id_utilizador]
-            
-            if head:
-                tipo = self.rede.head
-            else:
-                tipo = self.rede.tail
+            self._ultimo_tipo = self.rede.head if head else self.rede.tail
+            payload = {"tipo": "C", "dados": mensagem}
+            self.rede.enviar_comando(payload, self._ultimo_tipo)
 
-            # a estrutura da mensagem é:
-            # [codigo pedido,[argumentos], id_perfil, id_utilizador]
-            payload = {"tipo": "C", "dados": mensagem} #é definida o tipo C porque é uma mensagem do cliente
-            
-
-            self.rede.enviar_comando(payload, tipo) #envia a mensagem para a rede
         except KeyError:
             raise ComandoDesconhecido(comando)
         except BrokenPipeError:
             raise LigacaoInterrompida()
         except IndexError:
             raise TamanhoMensagemInvalido()
-        #except AttributeError:
-        #    raise SerilizacaoInvalida()
-        
-    def recebe(self): 
-        try: 
-            msg_bytes = self.rede.recebe_mensagem()
+
+    def recebe(self):
+        try:
+            msg_bytes = self.rede.recebe_mensagem(self._ultimo_tipo)
             resposta = pickle.loads(msg_bytes)
             print(f"Cliente> Recebi: {resposta}")
             dados = resposta[1]
@@ -107,7 +95,7 @@ class Stub:
                 }
                 if codigo_de_erro in erros:
                     raise erros[codigo_de_erro](*dados)
-          
+            
             return resposta
         except pickle.UnpicklingError:
             raise DesserializacaoInvalida()
