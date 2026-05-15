@@ -1,7 +1,7 @@
 #Aplicações distribuídas, grupo nº16 - Guilherme Coto, 64133 e Marta Afonso 64156
 
 from sys import argv
-import sys
+import sys, socket
 from  shared.socket_utilities import PontoAcesso
 from shared.excepcoes import ExcepcaoConfiguracaoInvalida
 from shared.excepcoes_shared import *
@@ -14,8 +14,12 @@ def main():
         sys.exit(1)
 
     try: 
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        #vai buscar o ip da máquina
+        s.connect(('8.8.8.8', 80))
+        ip = s.getsockname()[0]
+        ponto_acesso = PontoAcesso(endereco_ip=ip, porto = sys.argv[1])  
         # valida endereco_ip e porto (se erro ExcepcaoIPInvalido ou ExcepcaoPortoInvalido)
-        ponto_acesso = PontoAcesso(endereco_ip = 'localhost', porto = argv[1])
         print("CLIENTE> Configuracao do servidor válida. ")
         print("CLIENTE> Iniciando aplicação do lado do cliente. ")
     except ExcepcaoConfiguracaoInvalida  as e: 
@@ -25,7 +29,7 @@ def main():
     #IP e porto do zookeper
     HOST_ZOOKEPER = "127.0.0.1:2181"
 
-    stub = Stub(None, int(argv[2]), int(argv[3]), HOST_ZOOKEPER)
+    stub = Stub(ponto_acesso, int(argv[2]), int(argv[3]), HOST_ZOOKEPER)
     intrepertador = Interpretador()
 
     while True:

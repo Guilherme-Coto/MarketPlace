@@ -7,7 +7,7 @@ from servidor.skeleton import Skeleton
 
 def main():
     if len(sys.argv) != 2:
-        print("SERVIDOR> Uso: python -m servidor.main <porto>")
+        print("SERVIDOR> Uso: python -m servidor.main <porto> <ipzookeper:porto>")
         sys.exit(1)
 
     HOST_ZOOKEPER = "127.0.0.1:2181"

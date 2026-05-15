@@ -6,7 +6,7 @@ from kazoo.client import KazooClient
 
 class TCPSocketCliente:
     def __init__(self, ponto_acesso, HOST_ZOOKEPER):
-        #self.ponto_acesso = ponto_acesso isto não é usado para nada perguntar ao stor
+        self.ponto_acesso = ponto_acesso
         self.sock = None
 
         self.zk = KazooClient(hosts=HOST_ZOOKEPER)
