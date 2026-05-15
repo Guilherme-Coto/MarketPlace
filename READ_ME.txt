@@ -30,7 +30,7 @@ Na pasta onde se encontra o zookeeper deve-o ter iniciado. O script para iniciar
 
 2.1. Certificados:
 
-Para os efeitos dos certificados, geramos 10 certificados para este projeto. Para ir buscar os 
+Para os efeitos dos certificados, gerámos 10 certificados para este projeto. Para ir buscar os 
 certificado, o programa vai pelo último dígito do porto. O porto 8000 acede ao certificado 0, o 
 porto 8001 acede ao certificado 1, e por aí vai até ao 9. 
 Isto encontra-se no __init__ da rede.py do servidor.
@@ -51,7 +51,7 @@ Como na fase 2, existem quatro perfis:
 3 (administrador)
         
 3.2. Para um cliente e as suas operações estarem associadas ao seu id, deve ser passado como o 
-id_utilizador no temrinal. Isto mantém a lógica da fase 2.
+id_utilizador no terminal. Isto mantém a lógica da fase 2.
 
 4. Notas durante a execução do programa:
 
