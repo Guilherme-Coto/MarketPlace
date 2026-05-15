@@ -17,7 +17,7 @@ class TCPSocketCliente:
 
         self.context = ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_CLIENT)
         self.context.verify_mode = ssl.CERT_REQUIRED
-        self.context.check_hostname = True
+        self.context.check_hostname = False
         self.context.load_verify_locations(cafile='shared/root.pem')
 
         self.set_watch() #chama a primeira função watch
