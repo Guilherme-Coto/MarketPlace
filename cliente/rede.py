@@ -3,11 +3,12 @@ import socket, struct, ssl, pickle
 from shared.socket_utilities import PontoAcesso
 from kazoo.client import KazooClient
 
-
 class TCPSocketCliente:
     def __init__(self, ponto_acesso, HOST_ZOOKEPER):
         self.ponto_acesso = ponto_acesso
-        self.sock = None
+
+        self.sock_head = None
+        self.sock_tail = None
 
         self.zk = KazooClient(hosts=HOST_ZOOKEPER)
         self.zk.start()
@@ -20,82 +21,89 @@ class TCPSocketCliente:
         self.context.check_hostname = False
         self.context.load_verify_locations(cafile='shared/root.pem')
 
-        self.set_watch() #chama a primeira função watch
+        self.set_watch()
 
-    #função que cria o socket que vai conectar ao servidor
-    def criar_socket_cliente(self, tipo=None):
-        if tipo is None:
-            tipo = self.head
-
-        if self.sock:
-                self.sock.close()
-
+    def _criar_socket(self, ponto_acesso):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.sock = self.context.wrap_socket(s, server_hostname='localhost')
-        self.sock.connect((tipo.endereco_ip, int(tipo.porto)))
+        sock = self.context.wrap_socket(s, server_hostname='localhost')
+        sock.connect((ponto_acesso.endereco_ip, int(ponto_acesso.porto)))
+        return sock
 
-    #função que envia o comando
-    def enviar_comando(self, payload, tipo):
-        self.criar_socket_cliente(tipo)
-        mensagem_bytes = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+    def _fechar_socket(self, sock):
+        try:
+            if sock:
+                sock.close()
+        except Exception:
+            pass
 
-        size_bytes = struct.pack('i', len(mensagem_bytes))
-            
-        self.sock.sendall(size_bytes + mensagem_bytes)
-
-    #função que recebe a mensagem do servidor
-    def recebe_mensagem(self):
-        mensagem_tamanho = self.sock.recv(4)
-        tamanho = struct.unpack('i', mensagem_tamanho)[0]
-        return self.receive_all(self.sock, tamanho)
-
-    #função que é chamada sempre que a chain é alterada
     def set_watch(self, evento=None):
         filhos = self.zk.get_children("/chain", watch=self.set_watch)
 
-        #senão tiver filhos não existe nem head nem tail
         if not filhos:
             self.head = self.tail = None
-        else:
-            filhos_sort = sorted(filhos) #ordena a chain
-            
-            data_head, _ = self.zk.get(f"/chain/{filhos_sort[0]}") 
-            data_tail, _ = self.zk.get(f"/chain/{filhos_sort[-1]}")
+            return
 
-            nova_head = pickle.loads(data_head) 
-            self.tail = pickle.loads(data_tail)
+        filhos_sort = sorted(filhos)
 
-            # se a head mudou e já temos socket, reconecta
-            if self.head is not None and nova_head.porto != self.head.porto:
-                print("CLIENTE> A Head foi alterada, a reconectar...")
-                self.head = nova_head #define a nova head
-                self.reconectar() #chama a função que reconecta o socket
+        data_head, _ = self.zk.get(f"/chain/{filhos_sort[0]}")
+        data_tail, _ = self.zk.get(f"/chain/{filhos_sort[-1]}")
+
+        nova_head = pickle.loads(data_head)
+        nova_tail = pickle.loads(data_tail)
+
+        # Reconecta head se mudou
+        if self.head is None or nova_head.porto != self.head.porto:
+            print(f"\nCLIENTE> Head alterada, a ligar a {nova_head.endereco_ip}:{nova_head.porto}")
+            self._fechar_socket(self.sock_head)
+            self.head = nova_head
+            self.sock_head = self._criar_socket(self.head)
+
+        # Reconecta tail se mudou
+        if self.tail is None or nova_tail.porto != self.tail.porto:
+            print(f"\nCLIENTE> Tail alterada, a ligar a {nova_tail.endereco_ip}:{nova_tail.porto}")
+            self._fechar_socket(self.sock_tail)
+            self.tail = nova_tail
+            # Se head e tail são o mesmo servidor, partilha o socket
+            if self.head.porto == self.tail.porto:
+                self.sock_tail = self.sock_head
             else:
-                self.head = nova_head
+                self.sock_tail = self._criar_socket(self.tail)
 
-            print(f"\nHead {self.head.endereco_ip}:{self.head.porto}")
-            print(f"Tail {self.tail.endereco_ip}:{self.tail.porto}")
+        print(f"Head: {self.head.endereco_ip}:{self.head.porto}")
+        print(f"Tail: {self.tail.endereco_ip}:{self.tail.porto}")
 
-    #função que faz a reconexão do socket 
-    def reconectar(self):
-        try:
-            if self.sock: #fecha o socket anterior caso esteja aberto
-                self.sock.close()
-        except:
-            print("Erro ao fechar o socket")
+    def enviar_comando(self, payload, tipo):
+        if tipo == self.head:
+            sock = self.sock_head
+        else:
+            sock = self.sock_tail
 
-        self.criar_socket_cliente() #faz a conexão à nova head
-        print("CLIENTE> Reconectado à nova head.")
+        mensagem_bytes = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+        size_bytes = struct.pack('i', len(mensagem_bytes))
+        sock.sendall(size_bytes + mensagem_bytes)
 
-    #função que fecha o socket
+    def recebe_mensagem(self, tipo):
+        if tipo == self.head:
+            sock = self.sock_head
+        else:
+            sock = self.sock_tail
+
+        mensagem_tamanho = sock.recv(4)
+        tamanho = struct.unpack('i', mensagem_tamanho)[0]
+        return self.receive_all(sock, tamanho)
+
     def close(self):
+        self._fechar_socket(self.sock_head)
+        if self.sock_tail is not self.sock_head:
+            self._fechar_socket(self.sock_tail)
         self.zk.stop()
         self.zk.close()
 
-    #função que trata de receber todos os dados da mensagem
     def receive_all(self, sock, tamanho):
         dados = bytearray()
         while len(dados) < tamanho:
             packet = sock.recv(tamanho - len(dados))
+            if not packet:
+                raise ConnectionError("Ligação encerrada pelo servidor")
             dados.extend(packet)
         return dados
