@@ -124,7 +124,6 @@ class TCPSocketServidor:
                     if id_verify < self.sucessor:
                         self.sucessor = id_verify
 
-
         #vai buscar o ip do antecessor
         if self.antecessor is not None:
             caminho = f"/chain/server-{str(self.antecessor).zfill(10)}"
@@ -136,7 +135,7 @@ class TCPSocketServidor:
             caminho = f"/chain/server-{str(self.sucessor).zfill(10)}"
             data_sucessor, _ = self.zk.get(caminho)
             ip_sucessor = pickle.loads(data_sucessor)
-
+        
 
     #Função que verifica se o nó existe
     def no_existe(self, caminho):
